@@ -1,6 +1,6 @@
 # Gestion d'un Restaurant
 
-Projet .NET — **ASP.NET Core MVC (.NET 8) + Entity Framework Core (SQLite) + xUnit**.
+Projet .NET.
 
 **Objectif :** assurer une gestion efficace pour offrir une expérience culinaire de qualité tout en maintenant la rentabilité du restaurant.
 
@@ -46,39 +46,16 @@ Chacun fait sa partie : **base de données, backend, interface et tests**.
 4. **Commandes** — passer une commande, sur place / à emporter, personnalisation, total et statut.
 5. **Ventes et planning** — enregistrer les ventes, facture et remise, consulter les ventes, horaires et tâches.
 
-## Structure
+## Diagrammes
 
-```
-docs/                          Diagrammes UML (classes, cas d'utilisation)
-src/GestionRestaurant.Web/
-  Data/AppDbContext.cs         DbContext partagé (une section par personne)
-  Models/<Module>/             Entités (déjà créées d'après le diagramme de classes)
-  Controllers/<Module>/        Vos contrôleurs
-  Services/<Module>/           Votre logique métier
-  Views/<NomController>/       Vos vues
-tests/GestionRestaurant.Tests/
-  <Module>/                    Vos tests (utilisez TestDbFactory.Create())
-```
-
-Modules : `Auth`, `Reservations`, `Menu`, `Commandes`, `Ventes`.
-
-## Lancer le projet
-
-Prérequis : [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
-
-```bash
-git clone <url-du-repo>
-cd GestionRestaurant
-dotnet run --project src/GestionRestaurant.Web   # crée restaurant.db automatiquement
-dotnet test                                      # lance les tests
-```
+- [Diagramme de classes](docs/diagramme-classes.jpg)
+- [Diagramme de cas d'utilisation](docs/diagramme-cas-utilisation.jpg)
 
 ## Règles Git
 
 1. Ne jamais pousser directement sur `main`.
 2. Chacun travaille sur sa branche : `feature/auth`, `feature/reservations`, `feature/menu`, `feature/commandes`, `feature/ventes`.
-3. Avant d'ouvrir une Pull Request : `git pull origin main`, puis `dotnet build` et `dotnet test` doivent passer.
-4. `AppDbContext.cs` est partagé : ne modifiez que la section de votre module pour éviter les conflits.
+3. Avant d'ouvrir une Pull Request : `git pull origin main`, puis vérifier que le projet compile.
 
 ```bash
 git checkout -b feature/menu
