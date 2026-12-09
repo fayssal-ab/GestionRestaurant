@@ -8,16 +8,6 @@ Projet .NET.
 
 Fayssal Abaibat · Walid Anadif · Aymane Rabi · Ismail El Idrissi · Ilyass El Harrak
 
-| Module | Classes | Responsable |
-|---|---|---|
-| 1. Authentification et employés | Utilisateur, Client, Employe, Serveur, Gerant, Role | à définir |
-| 2. Réservations et tables | Reservation, TableRestaurant | à définir |
-| 3. Menu et stock | Plat, Ingredient, Composition | à définir |
-| 4. Commandes | Commande, LigneCommande, ModeCommande | à définir |
-| 5. Ventes et planning | Vente, Facture, Horaire, Tache | à définir |
-
-Chacun fait sa partie : **base de données, backend, interface et tests**.
-
 ## Fonctionnalités demandées
 
 **Gestion des commandes**
@@ -38,18 +28,70 @@ Chacun fait sa partie : **base de données, backend, interface et tests**.
 - Enregistrement des informations des employés
 - Gestion des horaires, des tâches et des rôles
 
-## Détail par module
-
-1. **Authentification et employés** — inscription et connexion, droits selon le rôle, gestion des employés et des rôles.
-2. **Réservations et tables** — gestion des tables, réserver / annuler, vérifier disponibilité et capacité, espace client.
-3. **Menu et stock** — gestion du menu et des ingrédients, alerte seuil minimum, diminuer le stock quand une commande est validée.
-4. **Commandes** — passer une commande, sur place / à emporter, personnalisation, total et statut.
-5. **Ventes et planning** — enregistrer les ventes, facture et remise, consulter les ventes, horaires et tâches.
-
 ## Diagrammes
 
-- [Diagramme de classes](docs/diagramme-classes.jpg)
-- [Diagramme de cas d'utilisation](docs/diagramme-cas-utilisation.jpg)
+### Diagramme de cas d'utilisation
+
+![Diagramme de cas d'utilisation](docs/diagramme-cas-utilisation.jpg)
+
+### Diagramme de classes
+
+![Diagramme de classes](docs/diagramme-classes.jpg)
+
+## Tâches de chaque personne
+
+Chacun fait sa partie complète : **base de données, backend, interface et tests**.
+
+### Personne 1 — Authentification et employés
+**Responsable :** à définir · **Branche :** `feature/auth`
+**Classes :** Utilisateur, Client, Employe, Serveur, Gerant, Role
+
+- [ ] Inscription et connexion
+- [ ] Droits selon le rôle (Client, Serveur, Gérant)
+- [ ] Gestion des informations des employés
+- [ ] Gestion des rôles
+- [ ] Base de données · Backend · Interface · Tests
+
+### Personne 2 — Réservations et tables
+**Responsable :** à définir · **Branche :** `feature/reservations`
+**Classes :** Reservation, TableRestaurant
+
+- [ ] Gestion des tables
+- [ ] Réserver une table et annuler une réservation
+- [ ] Vérifier la disponibilité et la capacité
+- [ ] Espace client
+- [ ] Base de données · Backend · Interface · Tests
+
+### Personne 3 — Menu et stock
+**Responsable :** à définir · **Branche :** `feature/menu`
+**Classes :** Plat, Ingredient, Composition
+
+- [ ] Gestion du menu
+- [ ] Gestion des ingrédients
+- [ ] Suivi des niveaux de stock et alerte seuil minimum
+- [ ] Diminuer le stock quand une commande est validée
+- [ ] Base de données · Backend · Interface · Tests
+
+### Personne 4 — Commandes
+**Responsable :** à définir · **Branche :** `feature/commandes`
+**Classes :** Commande, LigneCommande, ModeCommande
+
+- [ ] Passer une commande
+- [ ] Choisir le mode : sur place / à emporter
+- [ ] Personnaliser la commande
+- [ ] Calcul du total et suivi du statut
+- [ ] Base de données · Backend · Interface · Tests
+
+### Personne 5 — Ventes et planning
+**Responsable :** à définir · **Branche :** `feature/ventes`
+**Classes :** Vente, Facture, Horaire, Tache
+
+- [ ] Enregistrer les ventes
+- [ ] Générer la facture et appliquer une remise
+- [ ] Consulter les ventes
+- [ ] Gestion des horaires
+- [ ] Gestion des tâches
+- [ ] Base de données · Backend · Interface · Tests
 
 ## Règles Git
 
