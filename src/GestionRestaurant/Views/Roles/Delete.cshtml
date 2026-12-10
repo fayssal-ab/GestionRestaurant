@@ -1,0 +1,27 @@
+@model GestionRestaurant.Models.Role
+@{
+    ViewData["Title"] = "Supprimer le rôle";
+}
+
+<h2 class="mb-3">Supprimer le rôle</h2>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+@if (Model.Employes.Any())
+{
+    <div class="alert alert-info">
+        Ce rôle est utilisé par @Model.Employes.Count employé(s). Changez d'abord leur rôle.
+    </div>
+    <a asp-action="Index" class="btn btn-link">Retour</a>
+}
+else
+{
+    <div class="alert alert-warning">
+        Voulez-vous vraiment supprimer le rôle <strong>@Model.Nom</strong> ?
+    </div>
+    <form asp-action="Delete" method="post">
+        <input type="hidden" name="id" value="@Model.IdRole" />
+        <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+        <a asp-action="Index" class="btn btn-link">Annuler</a>
+    </form>
+}

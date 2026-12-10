@@ -1,6 +1,6 @@
 # Gestion d'un Restaurant
 
-Projet .NET.
+Projet .NET : **ASP.NET Core MVC (.NET 8) + Entity Framework Core + SQL Server**.
 
 **Objectif :** assurer une gestion efficace pour offrir une expérience culinaire de qualité tout en maintenant la rentabilité du restaurant.
 
@@ -46,11 +46,11 @@ Chacun fait sa partie complète : **base de données, backend, interface et test
 **Responsable :** à définir · **Branche :** `feature/auth`
 **Classes :** Utilisateur, Client, Employe, Serveur, Gerant, Role
 
-- [ ] Inscription et connexion
-- [ ] Droits selon le rôle (Client, Serveur, Gérant)
-- [ ] Gestion des informations des employés
-- [ ] Gestion des rôles
-- [ ] Base de données · Backend · Interface · Tests
+- [x] Inscription et connexion
+- [x] Droits selon le rôle (Client, Serveur, Gérant)
+- [x] Gestion des informations des employés
+- [x] Gestion des rôles
+- [x] Base de données · Backend · Interface · Tests
 
 ### Personne 2 — Réservations et tables
 **Responsable :** à définir · **Branche :** `feature/reservations`
@@ -92,6 +92,50 @@ Chacun fait sa partie complète : **base de données, backend, interface et test
 - [ ] Gestion des horaires
 - [ ] Gestion des tâches
 - [ ] Base de données · Backend · Interface · Tests
+
+## Lancer le projet
+
+Prérequis : [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) et SQL Server.
+
+1. Vérifier la chaîne de connexion `RestaurantDb` dans `src/GestionRestaurant/appsettings.json`.
+   Par défaut elle utilise **LocalDB** (installé avec Visual Studio sur Windows).
+   Avec SQL Server dans Docker, remplacez-la par :
+   `Server=localhost,1433;Database=GestionRestaurant;User Id=sa;Password=VOTRE_MOT_DE_PASSE;TrustServerCertificate=True`
+2. Lancer :
+
+```bash
+dotnet run --project src/GestionRestaurant   # crée la base automatiquement
+dotnet test                                  # lance les tests
+```
+
+Un gérant est créé au premier lancement : **gerant@restaurant.ma** / **Gerant@123**.
+
+### Structure
+
+```
+src/GestionRestaurant/
+  Models/        Les classes du diagramme
+  Data/          RestaurantContext (la base) et DbInitializer (premier gérant)
+  Services/      Logique métier (AuthService pour les comptes)
+  ViewModels/    Les formulaires
+  Controllers/   Les contrôleurs
+  Views/         Les pages
+  Migrations/    Historique de la base
+tests/GestionRestaurant.Tests/   Tests xUnit (base en mémoire : TestDb.Creer())
+```
+
+### Ajouter vos tables
+
+1. Créer vos classes dans `Models/` et ajouter vos `DbSet` dans `Data/RestaurantContext.cs` (dans votre section).
+2. Créer la migration :
+
+```bash
+dotnet tool restore
+cd src/GestionRestaurant
+dotnet tool run dotnet-ef migrations add NomDeVotrePartie
+```
+
+3. Pour protéger une page : `[Authorize(Roles = "Gerant")]`, `[Authorize(Roles = "Serveur,Gerant")]` ou `[Authorize]` (tout utilisateur connecté).
 
 ## Règles Git
 
