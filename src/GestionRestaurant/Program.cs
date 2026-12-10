@@ -1,3 +1,4 @@
+using System.Globalization;
 using GestionRestaurant.Data;
 using GestionRestaurant.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -24,6 +25,13 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 
 var app = builder.Build();
+
+// Même format de nombres sur Windows (français) et Linux :
+// le point pour les décimales, comme les champs <input type="number">.
+var culture = new CultureInfo("fr-FR");
+culture.NumberFormat.NumberDecimalSeparator = ".";
+CultureInfo.DefaultThreadCurrentCulture = culture;
+CultureInfo.DefaultThreadCurrentUICulture = culture;
 
 // Crée / met à jour la base et ajoute le premier gérant
 using (var scope = app.Services.CreateScope())

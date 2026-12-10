@@ -95,13 +95,33 @@ Chacun fait sa partie complète : **base de données, backend, interface et test
 
 ## Lancer le projet
 
+### Avec Visual Studio (Windows)
+
+Fonctionne avec **Visual Studio 2022** (version 17.8 ou plus) et **Visual Studio 2026**.
+
+1. Dans Visual Studio Installer, cocher la charge de travail **« Développement web et ASP.NET »** (elle installe aussi SQL Server LocalDB).
+2. Avoir le **.NET 8 SDK** : [télécharger ici](https://dotnet.microsoft.com/download/dotnet/8.0).
+   Avec Visual Studio 2026, installez-le aussi si vous voyez l'erreur « framework 'Microsoft.NETCore.App', version '8.0.0' was not found ».
+3. Fichier > Cloner un dépôt > coller l'URL du repo, puis ouvrir `GestionRestaurant.sln`.
+4. Appuyer sur **F5** : la base `GestionRestaurant` est créée automatiquement dans LocalDB.
+5. Tests : menu Test > Exécuter tous les tests.
+
+Pour créer une migration après avoir ajouté vos classes :
+Outils > Gestionnaire de package NuGet > Console du gestionnaire de package, choisir le projet `GestionRestaurant`, puis :
+
+```
+Add-Migration NomDeVotrePartie
+```
+
+(Pas besoin de `Update-Database` : l'application applique les migrations au démarrage.)
+
+### En ligne de commande (Linux / macOS / Windows)
+
 Prérequis : [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) et SQL Server.
 
-1. Vérifier la chaîne de connexion `RestaurantDb` dans `src/GestionRestaurant/appsettings.json`.
-   Par défaut elle utilise **LocalDB** (installé avec Visual Studio sur Windows).
-   Avec SQL Server dans Docker, remplacez-la par :
-   `Server=localhost,1433;Database=GestionRestaurant;User Id=sa;Password=VOTRE_MOT_DE_PASSE;TrustServerCertificate=True`
-2. Lancer :
+La chaîne de connexion `RestaurantDb` est dans `src/GestionRestaurant/appsettings.json`.
+Par défaut elle utilise **LocalDB** (Windows). Avec SQL Server dans Docker, remplacez-la par :
+`Server=localhost,1433;Database=GestionRestaurant;User Id=sa;Password=VOTRE_MOT_DE_PASSE;TrustServerCertificate=True`
 
 ```bash
 dotnet run --project src/GestionRestaurant   # crée la base automatiquement
@@ -127,7 +147,7 @@ tests/GestionRestaurant.Tests/   Tests xUnit (base en mémoire : TestDb.Creer())
 ### Ajouter vos tables
 
 1. Créer vos classes dans `Models/` et ajouter vos `DbSet` dans `Data/RestaurantContext.cs` (dans votre section).
-2. Créer la migration :
+2. Créer la migration : `Add-Migration NomDeVotrePartie` dans Visual Studio, ou en ligne de commande :
 
 ```bash
 dotnet tool restore
