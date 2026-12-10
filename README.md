@@ -30,13 +30,18 @@ Fayssal Abaibat · Walid Anadif · Aymane Rabi · Ismail El Idrissi · Ilyass El
 
 ## Diagrammes
 
-### Diagramme de cas d'utilisation
+<table>
+  <tr>
+    <th>Cas d'utilisation</th>
+    <th>Classes</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/diagramme-cas-utilisation.jpg"><img src="docs/diagramme-cas-utilisation.jpg" width="420" alt="Diagramme de cas d'utilisation"></a></td>
+    <td align="center"><a href="docs/diagramme-classes.jpg"><img src="docs/diagramme-classes.jpg" width="260" alt="Diagramme de classes"></a></td>
+  </tr>
+</table>
 
-![Diagramme de cas d'utilisation](docs/diagramme-cas-utilisation.jpg)
-
-### Diagramme de classes
-
-![Diagramme de classes](docs/diagramme-classes.jpg)
+Cliquez sur un diagramme pour l'ouvrir en grand.
 
 ## Tâches de chaque personne
 
