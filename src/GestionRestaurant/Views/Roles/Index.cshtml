@@ -1,0 +1,34 @@
+@model List<GestionRestaurant.Models.Role>
+@{
+    ViewData["Title"] = "Rôles";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Rôles</h2>
+    <a asp-action="Create" class="btn btn-resto">+ Nouveau rôle</a>
+</div>
+
+<table class="table table-hover align-middle bg-white shadow-sm">
+    <thead class="table-light">
+        <tr>
+            <th>Nom</th>
+            <th>Description</th>
+            <th class="text-center">Employés</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td class="fw-semibold">@r.Nom</td>
+                <td>@r.Description</td>
+                <td class="text-center">@r.Employes.Count</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@r.IdRole" class="btn btn-sm btn-outline-primary">Modifier</a>
+                    <a asp-action="Delete" asp-route-id="@r.IdRole" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

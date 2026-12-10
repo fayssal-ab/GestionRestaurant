@@ -1,0 +1,46 @@
+/* Couleurs du restaurant */
+:root {
+  --resto: #8b2e1f;
+  --resto-fonce: #6e2418;
+}
+
+html {
+  font-size: 15px;
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  background: #faf7f2;
+}
+
+.bg-resto {
+  background-color: var(--resto);
+}
+
+.btn-resto {
+  background-color: var(--resto);
+  border-color: var(--resto);
+  color: #fff;
+}
+
+.btn-resto:hover,
+.btn-resto:focus {
+  background-color: var(--resto-fonce);
+  border-color: var(--resto-fonce);
+  color: #fff;
+}
+
+.hero {
+  background: #fff !important;
+  border-left: 6px solid var(--resto);
+}
+
+a {
+  color: var(--resto);
+}
+
+.nav-link,
+.btn-link.nav-link {
+  color: rgba(255, 255, 255, 0.85);
+}

@@ -1,0 +1,5 @@
+# Fins de lignes gérées par Git (Windows et Linux dans l'équipe)
+* text=auto
+*.sln text eol=crlf
+*.png binary
+*.jpg binary

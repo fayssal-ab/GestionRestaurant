@@ -1,0 +1,20 @@
+@model GestionRestaurant.ViewModels.EmployeViewModel
+@{
+    ViewData["Title"] = "Nouvel employé";
+}
+
+<h2 class="mb-4">Nouvel employé</h2>
+
+<div class="card shadow-sm col-lg-8">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <partial name="_Formulaire" model="Model" />
+            <button type="submit" class="btn btn-resto">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-link">Annuler</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

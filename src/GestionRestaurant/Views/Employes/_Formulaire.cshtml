@@ -1,0 +1,75 @@
+@model GestionRestaurant.ViewModels.EmployeViewModel
+@* Champs communs aux pages Ajouter et Modifier *@
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<input type="hidden" asp-for="IdUtilisateur" />
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Type" class="form-label"></label>
+        @if (Model.IdUtilisateur == 0)
+        {
+            <select asp-for="Type" class="form-select">
+                <option value="Serveur">Serveur</option>
+                <option value="Gerant">Gérant</option>
+            </select>
+        }
+        else
+        {
+            @* Le type ne change pas après la création *@
+            <input asp-for="Type" class="form-control" readonly />
+        }
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="RoleId" class="form-label"></label>
+        <select asp-for="RoleId" asp-items="ViewBag.Roles" class="form-select">
+            <option value="0">-- Choisir --</option>
+        </select>
+        <span asp-validation-for="RoleId" class="text-danger small"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Nom" class="form-label"></label>
+        <input asp-for="Nom" class="form-control" />
+        <span asp-validation-for="Nom" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Prenom" class="form-label"></label>
+        <input asp-for="Prenom" class="form-control" />
+        <span asp-validation-for="Prenom" class="text-danger small"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Telephone" class="form-label"></label>
+        <input asp-for="Telephone" class="form-control" />
+        <span asp-validation-for="Telephone" class="text-danger small"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="DateEmbauche" class="form-label"></label>
+        <input asp-for="DateEmbauche" class="form-control" />
+        <span asp-validation-for="DateEmbauche" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Salaire" class="form-label">Salaire (DH)</label>
+        <input asp-for="Salaire" class="form-control" />
+        <span asp-validation-for="Salaire" class="text-danger small"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="MotDePasse" class="form-label"></label>
+    <input asp-for="MotDePasse" class="form-control" autocomplete="new-password" />
+    @if (Model.IdUtilisateur != 0)
+    {
+        <div class="form-text">Laisser vide pour garder le mot de passe actuel.</div>
+    }
+    <span asp-validation-for="MotDePasse" class="text-danger small"></span>
+</div>
