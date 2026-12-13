@@ -4,8 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GestionRestaurant.Data
 {
-    // Au démarrage : crée la base si besoin et ajoute un premier gérant
-    // pour pouvoir se connecter la première fois.
+
     public static class DbInitializer
     {
         public static void Initialiser(RestaurantContext db)

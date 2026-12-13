@@ -1,0 +1,165 @@
+@model GestionRestaurant.Models.Reservation
+
+@{
+    ViewData["Title"] = "Détails de la réservation";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Détails de la réservation</h2>
+            <p class="text-muted">
+                Consultez les informations de votre réservation.
+            </p>
+        </div>
+
+        @if (User.IsInRole("Client"))
+        {
+            <a asp-action="MesReservations"
+               class="btn btn-outline-secondary">
+                Retour à mes réservations
+            </a>
+        }
+        else if (User.IsInRole("Serveur"))
+        {
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Retour à la liste des réservations
+            </a>
+        }
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                Réservation #@Model.IdReservation
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+
+                <div class="col-md-6">
+                    <strong>Date :</strong>
+                    <p>
+                        @Model.DateHeure.ToString("dd/MM/yyyy")
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Heure :</strong>
+                    <p>
+                        @Model.HeureDebut.ToString(@"hh\:mm")
+                        -
+                        @Model.HeureFin.ToString(@"hh\:mm")
+                    </p>
+                </div>
+
+            </div>
+
+            <hr />
+
+            <div class="row mb-3">
+
+                <div class="col-md-6">
+                    <strong>Nombre de personnes :</strong>
+                    <p>
+                        @Model.NombrePersonnes personnes
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Statut :</strong>
+
+                    <p>
+                        @if (Model.Statut == StatutReservation.Confirmee)
+                        {
+                            <span class="badge bg-success">
+                                Confirmée
+                            </span>
+                        }
+                        else if (Model.Statut == StatutReservation.Annulee)
+                        {
+                            <span class="badge bg-danger">
+                                Annulée
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">
+                                En attente
+                            </span>
+                        }
+                    </p>
+                </div>
+
+            </div>
+
+            <hr />
+
+            <h5 class="mb-3">Informations de la table</h5>
+
+            <div class="row">
+
+                <div class="col-md-6">
+                    <strong>Numéro de table :</strong>
+                    <p>
+                        @(Model.TableRestaurant?.NumeroTable.ToString() ?? "Non disponible")
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Capacité :</strong>
+                    <p>
+                        @(Model.TableRestaurant?.Capacite.ToString() ?? "Non disponible")
+                        places
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card-footer d-flex justify-content-between">
+
+            @if (User.IsInRole("Client"))
+            {
+                <a asp-action="MesReservations"
+                   class="btn btn-outline-secondary">
+                    Retour
+                </a>
+            }
+            else if (User.IsInRole("Serveur"))
+            {
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Retour
+                </a>
+            }
+
+            @if (User.IsInRole("Client")
+                && Model.DateHeure.Date.Add(Model.HeureDebut) > DateTime.Now
+                && Model.Statut != StatutReservation.Annulee)
+            {
+                <form asp-action="Annuler"
+                      asp-route-id="@Model.IdReservation"
+                      method="post"
+                      onsubmit="return confirm('Voulez-vous vraiment annuler cette réservation ?');">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit" class="btn btn-danger">
+                        Annuler la réservation
+                    </button>
+
+                </form>
+            }
+
+        </div>
+
+    </div>
+
+</div>

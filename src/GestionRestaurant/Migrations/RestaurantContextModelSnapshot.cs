@@ -17,10 +17,49 @@ namespace GestionRestaurant.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.11")
+                .HasAnnotation("ProductVersion", "8.0.34")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("GestionRestaurant.Models.Reservation", b =>
+                {
+                    b.Property<int>("IdReservation")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdReservation"));
+
+                    b.Property<int>("ClientId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DateHeure")
+                        .HasColumnType("datetime2");
+
+                    b.Property<TimeSpan>("HeureDebut")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan>("HeureFin")
+                        .HasColumnType("time");
+
+                    b.Property<int>("NombrePersonnes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Statut")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TableRestaurantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdReservation");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("TableRestaurantId");
+
+                    b.ToTable("Reservations");
+                });
 
             modelBuilder.Entity("GestionRestaurant.Models.Role", b =>
                 {
@@ -42,6 +81,28 @@ namespace GestionRestaurant.Migrations
                     b.HasKey("IdRole");
 
                     b.ToTable("Roles");
+                });
+
+            modelBuilder.Entity("GestionRestaurant.Models.TableRestaurant", b =>
+                {
+                    b.Property<int>("IdTable")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdTable"));
+
+                    b.Property<int>("Capacite")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("EstActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("NumeroTable")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdTable");
+
+                    b.ToTable("TablesRestaurant");
                 });
 
             modelBuilder.Entity("GestionRestaurant.Models.Utilisateur", b =>
@@ -135,6 +196,25 @@ namespace GestionRestaurant.Migrations
                     b.HasDiscriminator().HasValue("Serveur");
                 });
 
+            modelBuilder.Entity("GestionRestaurant.Models.Reservation", b =>
+                {
+                    b.HasOne("GestionRestaurant.Models.Client", "Client")
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GestionRestaurant.Models.TableRestaurant", "TableRestaurant")
+                        .WithMany("Reservations")
+                        .HasForeignKey("TableRestaurantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Client");
+
+                    b.Navigation("TableRestaurant");
+                });
+
             modelBuilder.Entity("GestionRestaurant.Models.Employe", b =>
                 {
                     b.HasOne("GestionRestaurant.Models.Role", "Role")
@@ -149,6 +229,11 @@ namespace GestionRestaurant.Migrations
             modelBuilder.Entity("GestionRestaurant.Models.Role", b =>
                 {
                     b.Navigation("Employes");
+                });
+
+            modelBuilder.Entity("GestionRestaurant.Models.TableRestaurant", b =>
+                {
+                    b.Navigation("Reservations");
                 });
 #pragma warning restore 612, 618
         }
