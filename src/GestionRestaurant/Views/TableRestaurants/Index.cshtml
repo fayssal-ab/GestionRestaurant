@@ -1,0 +1,49 @@
+@model IEnumerable<GestionRestaurant.Models.TableRestaurant>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.NumeroTable)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Capacite)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.EstActive)
+            </th>
+         
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.NumeroTable)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Capacite)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.EstActive)
+            </td>
+           
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.IdTable">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.IdTable">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.IdTable">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

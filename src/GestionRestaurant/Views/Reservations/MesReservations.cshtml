@@ -1,0 +1,96 @@
+﻿
+@model IEnumerable<GestionRestaurant.Models.Reservation>
+
+@{
+    ViewData["Title"] = "Mes réservations";
+}
+@if (TempData["Succes"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Succes"]
+    </div>
+}
+
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Erreur"]
+    </div>
+}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Mes réservations</h2>
+            <p class="text-muted">Consultez et gérez vos réservations.</p>
+        </div>
+
+        <a asp-action="Create" asp-controller="Reservations"
+           class="btn btn-primary">
+            Nouvelle réservation
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Vous n'avez aucune réservation pour le moment.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Date et heure</th>
+                        <th>Nombre de personnes</th>
+                        <th>Table</th>
+                        <th>Capacité</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var reservation in Model)
+                    {
+                        <tr>
+                            <td>
+                                @reservation.DateHeure.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+                            <td>@reservation.NombrePersonnes</td>
+                            <td>@reservation.TableRestaurant?.NumeroTable</td>
+                            <td>@reservation.TableRestaurant?.Capacite</td>
+                            <td>
+                                @reservation.Statut
+                            </td>
+                            <td>
+                                <a asp-action="Details"
+                                   asp-route-id="@reservation.IdReservation"
+                                   class="btn btn-sm btn-info">
+                                    Détails
+                                </a>
+
+                                @if (reservation.DateHeure > DateTime.Now
+                                    && reservation.Statut != StatutReservation.Annulee)
+                                {
+                                    <form asp-controller="Reservations"
+                                          asp-action="Annuler"
+                                          asp-route-id="@reservation.IdReservation"
+                                          method="post"
+                                          style="display:inline;"
+                                          onsubmit="return confirm('Voulez-vous vraiment annuler cette réservation ?');">
+
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            Annuler
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

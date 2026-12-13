@@ -1,0 +1,46 @@
+@model GestionRestaurant.Models.Reservation
+
+@{
+    ViewData["Title"] = "Supprimer une réservation";
+}
+
+<h1>Supprimer une réservation</h1>
+
+<h3>Êtes-vous sûr de vouloir supprimer cette réservation ?</h3>
+
+<div class="card p-4 mt-3">
+    <dl class="row">
+        <dt class="col-sm-3">Date</dt>
+        <dd class="col-sm-9">@Model.DateHeure.ToString("dd/MM/yyyy")</dd>
+
+        <dt class="col-sm-3">Heure de début</dt>
+        <dd class="col-sm-9">@Model.HeureDebut.ToString(@"hh\:mm")</dd>
+
+        <dt class="col-sm-3">Heure de fin</dt>
+        <dd class="col-sm-9">@Model.HeureFin.ToString(@"hh\:mm")</dd>
+
+        <dt class="col-sm-3">Nombre de personnes</dt>
+        <dd class="col-sm-9">@Model.NombrePersonnes</dd>
+
+        <dt class="col-sm-3">Statut</dt>
+        <dd class="col-sm-9">@Model.Statut</dd>
+
+        <dt class="col-sm-3">Client</dt>
+        <dd class="col-sm-9">@Model.Client?.NomComplet</dd>
+
+        <dt class="col-sm-3">Numéro de table</dt>
+        <dd class="col-sm-9">@Model.TableRestaurant?.NumeroTable</dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="IdReservation" />
+
+        <button type="submit" class="btn btn-danger">
+            Confirmer la suppression
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Retour à la liste
+        </a>
+    </form>
+</div>

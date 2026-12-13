@@ -1,0 +1,130 @@
+@model GestionRestaurant.Models.Reservation
+
+@using Microsoft.AspNetCore.Authorization
+
+@{
+    ViewData["Title"] = "Nouvelle réservation";
+    bool estServeur = User.IsInRole("Serveur");
+}
+
+<div class="container mt-4">
+    <h2>Nouvelle réservation</h2>
+    <p class="text-muted">Remplissez les informations pour réserver une table.</p>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+
+            <form asp-action="Create" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="DateHeure" class="form-label">
+                        Date et heure de réservation
+                    </label>
+
+                    <input asp-for="DateHeure"
+                           type="datetime-local"
+                           class="form-control" />
+
+                    <span asp-validation-for="DateHeure"
+                          class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="HeureDebut" class="form-label"></label>
+                    <input asp-for="HeureDebut" type="time" class="form-control" />
+                    <span asp-validation-for="HeureDebut" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="HeureFin" class="form-label"></label>
+                    <input asp-for="HeureFin" type="time" class="form-control" />
+                    <span asp-validation-for="HeureFin" class="text-danger"></span>
+                </div>
+                <div class="form-group mb-3">
+                    <label asp-for="NombrePersonnes"
+                           class="form-label">
+                        Nombre de personnes
+                    </label>
+
+                    <input asp-for="NombrePersonnes"
+                           type="number"
+                           min="1"
+                           class="form-control" />
+
+                    <span asp-validation-for="NombrePersonnes"
+                          class="text-danger"></span>
+                </div>
+
+                @if (estServeur)
+                {
+                    <div class="form-group mb-3">
+                        <label asp-for="ClientId"
+                               class="form-label">
+                            Client
+                        </label>
+
+                        <select asp-for="ClientId"
+                                asp-items="ViewBag.ClientId"
+                                class="form-select">
+                            <option value="">
+                                -- Choisir un client --
+                            </option>
+                        </select>
+
+                        <span asp-validation-for="ClientId"
+                              class="text-danger"></span>
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label asp-for="TableRestaurantId" class="form-label">
+                        Table
+                    </label>
+
+                    <select asp-for="TableRestaurantId"
+                            asp-items="ViewBag.TableRestaurantId"
+                            class="form-select">
+                        <option value="">-- Choisir une table --</option>
+                    </select>
+
+                    <span asp-validation-for="TableRestaurantId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Confirmer la réservation
+                    </button>
+
+                    @if (estServeur)
+                    {
+                        <a asp-action="Index"
+                           class="btn btn-secondary">
+                            Retour
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Home"
+                           asp-action="Index"
+                           class="btn btn-secondary">
+                            Retour
+                        </a>
+                    }
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,3 +1,4 @@
+
 using GestionRestaurant.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,32 +18,48 @@ namespace GestionRestaurant.Data
         public DbSet<Gerant> Gerants { get; set; }
         public DbSet<Role> Roles { get; set; }
 
+        // ===== Partie 2 : Réservations et tables =====
+        public DbSet<Reservation> Reservations { get; set; }
+        public DbSet<TableRestaurant> TablesRestaurant { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
             // ===== Partie 1 =====
-            // Client, Serveur et Gerant sont rangés dans une seule table "Utilisateurs".
-            // La colonne TypeUtilisateur dit de quel type est chaque ligne.
             modelBuilder.Entity<Utilisateur>()
                 .HasDiscriminator<string>("TypeUtilisateur")
                 .HasValue<Client>("Client")
                 .HasValue<Serveur>("Serveur")
                 .HasValue<Gerant>("Gerant");
 
-            // Deux comptes ne peuvent pas avoir le même email
             modelBuilder.Entity<Utilisateur>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
 
-            // On interdit de supprimer un rôle tant que des employés l'utilisent
             modelBuilder.Entity<Employe>()
                 .HasOne(e => e.Role)
                 .WithMany(r => r.Employes)
                 .HasForeignKey(e => e.RoleId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // ===== Les autres parties ajoutent leur configuration ici =====
+
+            // Un client peut effectuer plusieurs réservations
+            modelBuilder.Entity<Reservation>()
+                .HasOne(r => r.Client)
+                .WithMany()
+                .HasForeignKey(r => r.ClientId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Une table peut avoir plusieurs réservations
+            modelBuilder.Entity<Reservation>()
+                .HasOne(r => r.TableRestaurant)
+                .WithMany(t => t.Reservations)
+                .HasForeignKey(r => r.TableRestaurantId)
+                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<Reservation>()
+                .Property(r => r.Statut)
+                 .HasConversion<string>();
         }
     }
 }
