@@ -61,6 +61,13 @@
                                     Tables
                                 </a>
                             </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Commandes" asp-action="Index">
+                                    Commandes
+                                </a>
+                            </li>
                         }
 
                         @* Liens réservés au serveur *@
@@ -70,6 +77,13 @@
                                 <a class="nav-link"
                                    asp-controller="Reservations" asp-action="Index">
                                     Réservations
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Commandes" asp-action="Index">
+                                    Commandes
                                 </a>
                             </li>
                         }
@@ -90,6 +104,22 @@
                                    asp-controller="Reservations"
                                    asp-action="MesReservations">
                                     Mes réservations
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Commandes"
+                                   asp-action="Create">
+                                    Commander
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Commandes"
+                                   asp-action="MesCommandes">
+                                    Mes commandes
                                 </a>
                             </li>
                         }

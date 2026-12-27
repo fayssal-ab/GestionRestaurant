@@ -1,0 +1,106 @@
+@using GestionRestaurant.Models
+@using GestionRestaurant.Services
+@model IEnumerable<GestionRestaurant.Models.Commande>
+
+@{
+    ViewData["Title"] = "Mes commandes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>Mes commandes</h2>
+        <p class="text-muted mb-0">Consultez l'historique et le statut de vos commandes.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-resto">Passer une commande</a>
+</div>
+
+@if (TempData["Succes"] != null)
+{
+    <div class="alert alert-success">@TempData["Succes"]</div>
+}
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger">@TempData["Erreur"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Vous n'avez passé aucune commande pour le moment.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Mode / Table</th>
+                    <th>Plats</th>
+                    <th class="text-end">Total</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var cmd in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">#@cmd.IdCommande</td>
+                        <td>@cmd.DateCommande.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            @if (cmd.ModeCommande == ModeCommande.SUR_PLACE)
+                            {
+                                <span class="badge bg-dark">Sur place</span>
+                                <div class="small text-muted">
+                                    @(cmd.TableRestaurant != null ? $"Table {cmd.TableRestaurant.NumeroTable}" : "Table —")
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">À emporter</span>
+                            }
+                        </td>
+                        <td>
+                            <ul class="list-unstyled mb-0 small">
+                                @foreach (var l in cmd.Lignes)
+                                {
+                                    <li>
+                                        <strong>@l.Quantite &times;</strong> @(l.Plat?.Nom ?? $"Plat #{l.PlatId}")
+                                        @if (!string.IsNullOrWhiteSpace(l.Personnalisation))
+                                        {
+                                            <span class="text-muted fst-italic">(@l.Personnalisation)</span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        </td>
+                        <td class="text-end fw-bold text-nowrap">@cmd.Total.ToString("0.00") DH</td>
+                        <td>
+                            <span class="badge @CommandeService.ClasseBadgeStatut(cmd.Statut)">
+                                @CommandeService.LibelleStatut(cmd.Statut)
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a asp-action="Details" asp-route-id="@cmd.IdCommande" class="btn btn-sm btn-info">Détails</a>
+                                @if (cmd.Statut == StatutCommande.EnAttente)
+                                {
+                                    <form asp-action="Annuler"
+                                          asp-route-id="@cmd.IdCommande"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Voulez-vous vraiment annuler cette commande ?');">
+                                        <button type="submit" class="btn btn-sm btn-danger">Annuler</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -14,6 +14,7 @@ builder.Services.AddDbContext<RestaurantContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("RestaurantDb")));
 
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<CommandeService>();
 
 // Connexion par cookie : où envoyer l'utilisateur s'il n'est pas connecté ou s'il n'a pas le droit
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

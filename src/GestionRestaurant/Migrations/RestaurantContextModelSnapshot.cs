@@ -22,6 +22,112 @@ namespace GestionRestaurant.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("GestionRestaurant.Models.Commande", b =>
+                {
+                    b.Property<int>("IdCommande")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdCommande"));
+
+                    b.Property<int>("ClientId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DateCommande")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModeCommande")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ServeurId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Statut")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TableRestaurantId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("Total")
+                        .HasColumnType("float");
+
+                    b.HasKey("IdCommande");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("ServeurId");
+
+                    b.HasIndex("TableRestaurantId");
+
+                    b.ToTable("Commandes");
+                });
+
+            modelBuilder.Entity("GestionRestaurant.Models.LigneCommande", b =>
+                {
+                    b.Property<int>("IdLigneCommande")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdLigneCommande"));
+
+                    b.Property<int>("CommandeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Personnalisation")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("PlatId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("PrixUnitaire")
+                        .HasColumnType("float");
+
+                    b.Property<int>("Quantite")
+                        .HasColumnType("int");
+
+                    b.Property<double>("SousTotal")
+                        .HasColumnType("float");
+
+                    b.HasKey("IdLigneCommande");
+
+                    b.HasIndex("CommandeId");
+
+                    b.HasIndex("PlatId");
+
+                    b.ToTable("LignesCommande");
+                });
+
+            modelBuilder.Entity("GestionRestaurant.Models.Plat", b =>
+                {
+                    b.Property<int>("IdPlat")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdPlat"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("Disponibilite")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Nom")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<double>("Prix")
+                        .HasColumnType("float");
+
+                    b.HasKey("IdPlat");
+
+                    b.ToTable("Plats");
+                });
+
             modelBuilder.Entity("GestionRestaurant.Models.Reservation", b =>
                 {
                     b.Property<int>("IdReservation")
@@ -196,6 +302,50 @@ namespace GestionRestaurant.Migrations
                     b.HasDiscriminator().HasValue("Serveur");
                 });
 
+            modelBuilder.Entity("GestionRestaurant.Models.Commande", b =>
+                {
+                    b.HasOne("GestionRestaurant.Models.Client", "Client")
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GestionRestaurant.Models.Serveur", "Serveur")
+                        .WithMany("Commandes")
+                        .HasForeignKey("ServeurId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GestionRestaurant.Models.TableRestaurant", "TableRestaurant")
+                        .WithMany()
+                        .HasForeignKey("TableRestaurantId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Client");
+
+                    b.Navigation("Serveur");
+
+                    b.Navigation("TableRestaurant");
+                });
+
+            modelBuilder.Entity("GestionRestaurant.Models.LigneCommande", b =>
+                {
+                    b.HasOne("GestionRestaurant.Models.Commande", "Commande")
+                        .WithMany("Lignes")
+                        .HasForeignKey("CommandeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GestionRestaurant.Models.Plat", "Plat")
+                        .WithMany()
+                        .HasForeignKey("PlatId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Commande");
+
+                    b.Navigation("Plat");
+                });
+
             modelBuilder.Entity("GestionRestaurant.Models.Reservation", b =>
                 {
                     b.HasOne("GestionRestaurant.Models.Client", "Client")
@@ -226,6 +376,11 @@ namespace GestionRestaurant.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("GestionRestaurant.Models.Commande", b =>
+                {
+                    b.Navigation("Lignes");
+                });
+
             modelBuilder.Entity("GestionRestaurant.Models.Role", b =>
                 {
                     b.Navigation("Employes");
@@ -234,6 +389,11 @@ namespace GestionRestaurant.Migrations
             modelBuilder.Entity("GestionRestaurant.Models.TableRestaurant", b =>
                 {
                     b.Navigation("Reservations");
+                });
+
+            modelBuilder.Entity("GestionRestaurant.Models.Serveur", b =>
+                {
+                    b.Navigation("Commandes");
                 });
 #pragma warning restore 612, 618
         }

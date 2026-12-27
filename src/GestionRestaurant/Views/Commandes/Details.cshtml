@@ -1,0 +1,170 @@
+@using GestionRestaurant.Models
+@using GestionRestaurant.Services
+@model GestionRestaurant.Models.Commande
+
+@{
+    ViewData["Title"] = $"Commande #{Model.IdCommande}";
+    bool estStaff = User.IsInRole("Serveur") || User.IsInRole("Gerant");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>Commande #@Model.IdCommande</h2>
+        <p class="text-muted mb-0">Passée le @Model.DateCommande.ToString("dd/MM/yyyy à HH:mm")</p>
+    </div>
+    <div class="d-flex gap-2">
+        @if (estStaff && Model.Statut != StatutCommande.Servie && Model.Statut != StatutCommande.Annulee)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.IdCommande" class="btn btn-warning">Modifier</a>
+        }
+        <a asp-action="@(estStaff ? "Index" : "MesCommandes")" class="btn btn-outline-secondary">Retour</a>
+    </div>
+</div>
+
+@if (TempData["Succes"] != null)
+{
+    <div class="alert alert-success">@TempData["Succes"]</div>
+}
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger">@TempData["Erreur"]</div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Informations générales</h5>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Client</dt>
+                    <dd class="col-sm-8">@(Model.Client?.NomComplet ?? "—")</dd>
+
+                    <dt class="col-sm-4">Mode</dt>
+                    <dd class="col-sm-8">
+                        @CommandeService.LibelleMode(Model.ModeCommande)
+                        @if (Model.ModeCommande == ModeCommande.SUR_PLACE && Model.TableRestaurant != null)
+                        {
+                            <span class="text-muted">— Table @Model.TableRestaurant.NumeroTable (@Model.TableRestaurant.Capacite places)</span>
+                        }
+                    </dd>
+
+                    @if (Model.Serveur != null)
+                    {
+                        <dt class="col-sm-4">Serveur</dt>
+                        <dd class="col-sm-8">@Model.Serveur.NomComplet</dd>
+                    }
+
+                    <dt class="col-sm-4">Statut</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge @CommandeService.ClasseBadgeStatut(Model.Statut)">
+                            @CommandeService.LibelleStatut(Model.Statut)
+                        </span>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body d-flex flex-column justify-content-between">
+                <div>
+                    <h5 class="card-title mb-3">Suivi et actions</h5>
+                    @if (estStaff)
+                    {
+                        var ciblesValides = Enum.GetValues<StatutCommande>()
+                            .Where(s => s != Model.Statut && CommandeService.EstTransitionValide(Model.Statut, s))
+                            .ToList();
+
+                        if (ciblesValides.Any())
+                        {
+                            <p class="small text-muted mb-2">Faire évoluer le statut :</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var cible in ciblesValides)
+                                {
+                                    var btnClass = cible == StatutCommande.Annulee ? "btn-outline-danger" : "btn-resto";
+                                    <form asp-action="ChangerStatut" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@Model.IdCommande" />
+                                        <input type="hidden" name="nouveauStatut" value="@cible" />
+                                        <input type="hidden" name="returnUrl" value="@Url.Action("Details", new { id = Model.IdCommande })" />
+                                        <button type="submit" class="btn btn-sm @btnClass">
+                                            @CommandeService.LibelleStatut(cible)
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted mb-0">Cette commande est clôturée.</p>
+                        }
+                    }
+                    else if (Model.Statut == StatutCommande.EnAttente)
+                    {
+                        <form asp-action="Annuler"
+                              asp-route-id="@Model.IdCommande"
+                              method="post"
+                              onsubmit="return confirm('Voulez-vous vraiment annuler cette commande ?');">
+                            <button type="submit" class="btn btn-danger">Annuler ma commande</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Statut actuel : @CommandeService.LibelleStatut(Model.Statut).</p>
+                    }
+                </div>
+
+                <div class="border-top pt-3 mt-3 d-flex justify-content-between align-items-center">
+                    <span class="text-muted">Montant total</span>
+                    <span class="fs-3 fw-bold">@Model.Total.ToString("0.00") DH</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">Détail des plats commandés</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Plat</th>
+                    <th>Personnalisation</th>
+                    <th class="text-end">Prix unitaire</th>
+                    <th class="text-center">Quantité</th>
+                    <th class="text-end">Sous-total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ligne in Model.Lignes)
+                {
+                    <tr>
+                        <td class="fw-semibold">@(ligne.Plat?.Nom ?? $"Plat #{ligne.PlatId}")</td>
+                        <td>
+                            @if (string.IsNullOrWhiteSpace(ligne.Personnalisation))
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                            else
+                            {
+                                @ligne.Personnalisation
+                            }
+                        </td>
+                        <td class="text-end">@ligne.PrixUnitaire.ToString("0.00") DH</td>
+                        <td class="text-center">@ligne.Quantite</td>
+                        <td class="text-end fw-semibold">@ligne.SousTotal.ToString("0.00") DH</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="table-light">
+                    <td colspan="4" class="text-end fw-bold">Total :</td>
+                    <td class="text-end fw-bold fs-5">@Model.Total.ToString("0.00") DH</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
