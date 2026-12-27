@@ -1,4 +1,5 @@
 @using GestionRestaurant.Models
+@using GestionRestaurant.Services
 
 @{
     ViewData["Title"] = "Accueil";
@@ -83,6 +84,21 @@
             </div>
         </div>
 
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Commandes</h5>
+                    <p class="card-text">
+                        Suivre les commandes sur place et à emporter (@(ViewBag.CommandesEnCours ?? 0) en cours).
+                    </p>
+                    <a asp-controller="Commandes" asp-action="Index"
+                       class="btn btn-resto">
+                        Gérer les commandes
+                    </a>
+                </div>
+            </div>
+        </div>
+
     </div>
 }
 
@@ -123,7 +139,7 @@ else if (User.IsInRole("Serveur"))
 
     </div>
 
-    <div class="mb-4">
+    <div class="mb-4 d-flex flex-wrap gap-2">
         <a asp-controller="Reservations" asp-action="Index"
            class="btn btn-resto">
             Voir les réservations
@@ -132,6 +148,16 @@ else if (User.IsInRole("Serveur"))
         <a asp-controller="Reservations" asp-action="Create"
            class="btn btn-outline-secondary">
             Nouvelle réservation
+        </a>
+
+        <a asp-controller="Commandes" asp-action="Index"
+           class="btn btn-resto">
+            Commandes (@(ViewBag.CommandesEnCours ?? 0) en cours)
+        </a>
+
+        <a asp-controller="Commandes" asp-action="Create"
+           class="btn btn-outline-secondary">
+            Prendre une commande
         </a>
     </div>
 
@@ -201,10 +227,18 @@ else if (User.IsInRole("Client"))
 {
     <h4 class="mb-3">Espace client</h4>
 
-    <div class="mb-4">
+    <div class="mb-4 d-flex flex-wrap gap-2">
         <a asp-controller="Reservations" asp-action="Create"
            class="btn btn-resto">
             Réserver une table
+        </a>
+        <a asp-controller="Commandes" asp-action="Create"
+           class="btn btn-resto">
+            Passer une commande
+        </a>
+        <a asp-controller="Commandes" asp-action="MesCommandes"
+           class="btn btn-outline-secondary">
+            Mes commandes
         </a>
     </div>
 
@@ -277,6 +311,54 @@ else if (User.IsInRole("Client"))
                             Vous n'avez pas encore de réservation.
                         </td>
                     </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <h5 class="mb-3 mt-4">Mes dernières commandes</h5>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Mode</th>
+                    <th>Total</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (ViewBag.MesCommandes != null)
+                {
+                    foreach (Commande cmd in (IEnumerable<Commande>)ViewBag.MesCommandes)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Commandes" asp-action="Details" asp-route-id="@cmd.IdCommande">
+                                    #@cmd.IdCommande
+                                </a>
+                            </td>
+                            <td>@cmd.DateCommande.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@CommandeService.LibelleMode(cmd.ModeCommande)</td>
+                            <td class="fw-bold">@cmd.Total.ToString("0.00") DH</td>
+                            <td>
+                                <span class="badge @CommandeService.ClasseBadgeStatut(cmd.Statut)">
+                                    @CommandeService.LibelleStatut(cmd.Statut)
+                                </span>
+                            </td>
+                        </tr>
+                    }
+
+                    if (!((IEnumerable<Commande>)ViewBag.MesCommandes).Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center">
+                                Vous n'avez pas encore passé de commande.
+                            </td>
+                        </tr>
+                    }
                 }
             </tbody>
         </table>

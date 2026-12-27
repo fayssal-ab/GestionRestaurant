@@ -1,0 +1,44 @@
+@using GestionRestaurant.Models
+@using GestionRestaurant.Services
+@model GestionRestaurant.Models.Commande
+
+@{
+    ViewData["Title"] = $"Supprimer la commande #{Model.IdCommande}";
+}
+
+<h2>Supprimer la commande #@Model.IdCommande</h2>
+<div class="alert alert-warning mt-3">
+    Êtes-vous sûr de vouloir supprimer définitivement cette commande ?
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Date</dt>
+            <dd class="col-sm-9">@Model.DateCommande.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Client</dt>
+            <dd class="col-sm-9">@(Model.Client?.NomComplet ?? "—")</dd>
+
+            <dt class="col-sm-3">Mode</dt>
+            <dd class="col-sm-9">
+                @CommandeService.LibelleMode(Model.ModeCommande)
+                @if (Model.ModeCommande == ModeCommande.SUR_PLACE && Model.TableRestaurant != null)
+                {
+                    <span>(Table @Model.TableRestaurant.NumeroTable)</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3">Statut</dt>
+            <dd class="col-sm-9">@CommandeService.LibelleStatut(Model.Statut)</dd>
+
+            <dt class="col-sm-3">Total</dt>
+            <dd class="col-sm-9 fw-bold">@Model.Total.ToString("0.00") DH</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.IdCommande" method="post">
+    <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+</form>

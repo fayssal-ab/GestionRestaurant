@@ -81,11 +81,13 @@ Chacun fait sa partie complète : **base de données, backend, interface et test
 **Responsable :** à définir · **Branche :** `feature/commandes`
 **Classes :** Commande, LigneCommande, ModeCommande
 
-- [ ] Passer une commande
-- [ ] Choisir le mode : sur place / à emporter
-- [ ] Personnaliser la commande
-- [ ] Calcul du total et suivi du statut
-- [ ] Base de données · Backend · Interface · Tests
+- [x] Passer une commande
+- [x] Choisir le mode : sur place / à emporter
+- [x] Personnaliser la commande
+- [x] Calcul du total et suivi du statut
+- [x] Base de données · Backend · Interface · Tests
+
+Détails de l'implémentation : [docs/README-commandes.md](docs/README-commandes.md).
 
 ### Personne 5 — Ventes et planning
 **Responsable :** à définir · **Branche :** `feature/ventes`

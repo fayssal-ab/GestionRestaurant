@@ -1,0 +1,33 @@
+@model GestionRestaurant.ViewModels.CommandeFormViewModel
+
+@{
+    ViewData["Title"] = "Passer une commande";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>Passer une commande</h2>
+        <p class="text-muted mb-0">Choisissez le mode (sur place ou à emporter), vos plats et vos personnalisations.</p>
+    </div>
+    <a asp-action="@(User.IsInRole("Client") ? "MesCommandes" : "Index")" class="btn btn-outline-secondary">
+        Retour
+    </a>
+</div>
+
+<hr />
+
+<form asp-action="Create" method="post">
+    <partial name="_Formulaire" model="Model" />
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-resto btn-lg">Valider la commande</button>
+        <a asp-action="@(User.IsInRole("Client") ? "MesCommandes" : "Index")" class="btn btn-outline-secondary btn-lg">
+            Annuler
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/commandes-form.js" asp-append-version="true"></script>
+}

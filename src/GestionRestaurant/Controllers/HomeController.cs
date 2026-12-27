@@ -28,6 +28,13 @@ namespace GestionRestaurant.Controllers
             ViewBag.Tables = tables;
             ViewBag.NombreTables = tables.Count;
 
+            // Informations pour le gérant
+            if (User.IsInRole("Gerant"))
+            {
+                ViewBag.CommandesEnCours = await _context.Commandes
+                    .CountAsync(c => c.Statut != StatutCommande.Servie && c.Statut != StatutCommande.Annulee);
+            }
+
             // Informations pour le serveur
             if (User.IsInRole("Serveur"))
             {
@@ -45,6 +52,9 @@ namespace GestionRestaurant.Controllers
                 ViewBag.DernieresReservations = reservations
                     .Take(5)
                     .ToList();
+
+                ViewBag.CommandesEnCours = await _context.Commandes
+                    .CountAsync(c => c.Statut != StatutCommande.Servie && c.Statut != StatutCommande.Annulee);
             }
 
             // Informations pour le client connecté
@@ -63,6 +73,13 @@ namespace GestionRestaurant.Controllers
                         .ToListAsync();
 
                     ViewBag.MesReservations = mesReservations;
+
+                    ViewBag.MesCommandes = await _context.Commandes
+                        .Include(c => c.TableRestaurant)
+                        .Where(c => c.ClientId == clientId)
+                        .OrderByDescending(c => c.DateCommande)
+                        .Take(5)
+                        .ToListAsync();
                 }
             }
 

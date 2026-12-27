@@ -35,6 +35,20 @@ namespace GestionRestaurant.Data
                 db.Gerants.Add(gerant);
                 db.SaveChanges();
             }
+
+            if (!db.Plats.Any())
+            {
+                db.Plats.AddRange(
+                    new Plat { Nom = "Salade Marocaine", Description = "Tomates, concombres, oignons, olives et vinaigrette citronnée", Prix = 35, Disponibilite = true },
+                    new Plat { Nom = "Tajine Poulet Citron", Description = "Poulet fermier mijoté aux citrons confits et olives vertes", Prix = 85, Disponibilite = true },
+                    new Plat { Nom = "Couscous Royal", Description = "Semoule fine, légumes de saison, poulet, merguez et agneau", Prix = 110, Disponibilite = true },
+                    new Plat { Nom = "Pastilla au Poulet", Description = "Feuilleté croustillant au poulet, amandes et cannelle", Prix = 95, Disponibilite = true },
+                    new Plat { Nom = "Burger Maison", Description = "Steak haché frais, cheddar affiné, sauce maison et frites", Prix = 75, Disponibilite = true },
+                    new Plat { Nom = "Jus d'Orange Frais", Description = "Oranges pressées minute", Prix = 20, Disponibilite = true },
+                    new Plat { Nom = "Thé à la Menthe", Description = "Thé vert traditionnel à la menthe fraîche", Prix = 15, Disponibilite = true }
+                );
+                db.SaveChanges();
+            }
         }
     }
 }
