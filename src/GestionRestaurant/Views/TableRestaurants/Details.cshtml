@@ -1,45 +1,19 @@
-@model GestionRestaurant.Models.TableRestaurant
-
+@model TableRestaurant
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = $"Table {Model.NumeroTable}";
 }
-
-<h1>Details</h1>
-
-<div>
-    <h4>TableRestaurant</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NumeroTable)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NumeroTable)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Capacite)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Capacite)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.EstActive)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.EstActive)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Reservations)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Reservations)
-        </dd>
-    </dl>
+<a class="retour" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i>Tables</a>
+<div class="page-tete">
+    <div>
+        <h1>Table @Model.NumeroTable</h1>
+        <p>@(Model.EstActive ? "Elle est proposée à la réservation." : "Elle n'est plus proposée à la réservation.")</p>
+    </div>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.IdTable">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+
+<div class="bloc bloc-etroit">
+    <partial name="_Fiche" />
+    <div class="form-actions">
+        <a asp-action="Edit" asp-route-id="@Model.IdTable" class="btn btn-resto">Modifier</a>
+        <a asp-action="Delete" asp-route-id="@Model.IdTable" class="btn btn-danger-contour">Supprimer</a>
+    </div>
 </div>

@@ -1,0 +1,10 @@
+@* État d'une table : texte + icône, jamais la couleur seule *@
+@model bool
+@if (Model)
+{
+    <span class="statut statut-vert"><i class="bi bi-check-lg" aria-hidden="true"></i>Active</span>
+}
+else
+{
+    <span class="statut statut-neutre"><i class="bi bi-slash-circle" aria-hidden="true"></i>Désactivée</span>
+}

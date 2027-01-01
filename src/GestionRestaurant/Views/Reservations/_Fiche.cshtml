@@ -1,0 +1,24 @@
+@* Informations d'une réservation, communes à Details et Delete *@
+@model Reservation
+<dl class="fiche">
+    <dt>Date</dt>
+    <dd class="jour">@Model.DateHeure.ToString("dddd d MMMM yyyy")</dd>
+    <dt>Horaire</dt>
+    <dd class="nombre">@Model.HeureDebut.ToString(@"hh\:mm") à @Model.HeureFin.ToString(@"hh\:mm")</dd>
+    <dt>Personnes</dt>
+    <dd>@Model.NombrePersonnes</dd>
+    <dt>Table</dt>
+    <dd>@(Model.TableRestaurant == null ? "Non renseignée" : $"Table {Model.TableRestaurant.NumeroTable} ({Model.TableRestaurant.Capacite} places)")</dd>
+    @if (User.IsInRole("Serveur"))
+    {
+        <dt>Client</dt>
+        <dd>@(Model.Client?.NomComplet ?? "Non renseigné")</dd>
+        @if (!string.IsNullOrEmpty(Model.Client?.Telephone))
+        {
+            <dt>Téléphone</dt>
+            <dd><a href="tel:@Model.Client.Telephone">@Model.Client.Telephone</a></dd>
+        }
+    }
+    <dt>Statut</dt>
+    <dd><partial name="_Statut" model="Model.Statut" /></dd>
+</dl>

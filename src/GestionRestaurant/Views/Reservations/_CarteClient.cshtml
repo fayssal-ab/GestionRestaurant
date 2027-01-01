@@ -1,0 +1,28 @@
+@* Une réservation dans la liste du client *@
+@model Reservation
+@{
+    // Même condition que l'action Annuler, qui compare DateHeure à l'heure actuelle
+    bool annulable = Model.Statut != StatutReservation.Annulee
+        && Model.DateHeure > DateTime.Now
+        && Model.DateHeure.Date.Add(Model.HeureDebut) > DateTime.Now;
+    string quand = $"{Model.DateHeure:dddd d MMMM} à {Model.HeureDebut:hh\\:mm}";
+}
+<li class="carte-reservation">
+    <div class="carte-infos">
+        <h3 class="jour">@Model.DateHeure.ToString(Model.DateHeure.Year == DateTime.Today.Year ? "dddd d MMMM" : "dddd d MMMM yyyy")</h3>
+        <p class="nombre">@Model.HeureDebut.ToString(@"hh\:mm") à @Model.HeureFin.ToString(@"hh\:mm")</p>
+        <p class="text-muted">@Model.NombrePersonnes @(Model.NombrePersonnes > 1 ? "personnes" : "personne")@(Model.TableRestaurant == null ? "" : $", table {Model.TableRestaurant.NumeroTable}")</p>
+    </div>
+    <partial name="_Statut" model="Model.Statut" />
+    <div class="actions">
+        <a asp-action="Details" asp-route-id="@Model.IdReservation" class="btn btn-sm btn-contour" aria-label="Détails de la réservation du @quand">Détails</a>
+        @if (annulable)
+        {
+            <form asp-action="Annuler" asp-route-id="@Model.IdReservation" method="post"
+                  data-confirmer="Votre réservation du @quand sera annulée et la table libérée."
+                  data-confirmer-titre="Annuler cette réservation ?" data-confirmer-action="Annuler la réservation">
+                <button type="submit" class="btn btn-sm btn-discret texte-rouge" aria-label="Annuler la réservation du @quand">Annuler</button>
+            </form>
+        }
+    </div>
+</li>
