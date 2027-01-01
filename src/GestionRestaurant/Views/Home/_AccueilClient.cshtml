@@ -1,0 +1,160 @@
+@{
+    // MesReservations : toutes les réservations du client. MesCommandes : ses 5 dernières commandes.
+    var reservations = (List<Reservation>?)ViewBag.MesReservations ?? new();
+    var commandes = (List<Commande>?)ViewBag.MesCommandes ?? new();
+
+    // DateHeure donne le jour, HeureDebut et HeureFin donnent l'heure.
+    // Une réservation reste affichée jusqu'à son heure de fin.
+    var prochaine = reservations
+        .Where(r => r.Statut != StatutReservation.Annulee && r.DateHeure.Date + r.HeureFin > DateTime.Now)
+        .OrderBy(r => r.DateHeure.Date + r.HeureDebut)
+        .FirstOrDefault();
+    var autres = reservations.Where(r => r != prochaine)
+        .OrderByDescending(r => r.DateHeure.Date + r.HeureDebut).Take(4).ToList();
+
+    // Les commandes prêtes d'abord, puis les plus récentes
+    var enCours = commandes
+        .Where(c => c.Statut != StatutCommande.Servie && c.Statut != StatutCommande.Annulee)
+        .OrderByDescending(c => c.Statut == StatutCommande.Prete).ThenByDescending(c => c.DateCommande).ToList();
+    var passees = commandes.Except(enCours).ToList();
+
+    string Lieu(Commande c) => c.ModeCommande == ModeCommande.A_EMPORTER
+        ? "À emporter"
+        : c.TableRestaurant == null ? "Sur place" : $"Sur place, table {c.TableRestaurant.NumeroTable}";
+
+    // Ce que le client doit savoir à chaque étape
+    string Explication(Commande c) => c.Statut switch
+    {
+        StatutCommande.EnAttente => "Le restaurant doit encore valider votre commande.",
+        StatutCommande.Validee => "Votre commande est acceptée. La préparation va commencer.",
+        StatutCommande.EnPreparation => "La cuisine prépare votre commande.",
+        _ => c.ModeCommande == ModeCommande.A_EMPORTER ? "Vous pouvez venir la récupérer." : "Elle va être servie à votre table."
+    };
+
+    string Jour(DateTime date)
+    {
+        if (date.Date == DateTime.Today) return "Aujourd'hui";
+        if (date.Date == DateTime.Today.AddDays(1)) return "Demain";
+        var texte = date.ToString(date.Year == DateTime.Today.Year ? "dddd d MMMM" : "dddd d MMMM yyyy");
+        return char.ToUpper(texte[0]) + texte[1..];
+    }
+
+    string Personnes(int n) => n > 1 ? $"{n}\u00a0personnes" : $"{n}\u00a0personne";
+}
+
+<div class="page-tete">
+    <div>
+        <h1>Bonjour @User.Identity?.Name</h1>
+        <p>Que souhaitez-vous faire aujourd'hui ?</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-resto" asp-controller="Commandes" asp-action="Create"><i class="bi bi-bag-plus" aria-hidden="true"></i>Commander</a>
+        <a class="btn btn-contour" asp-controller="Reservations" asp-action="Create"><i class="bi bi-calendar-plus" aria-hidden="true"></i>Réserver une table</a>
+    </div>
+</div>
+
+@* Deux colonnes sur grand écran. Sur téléphone, l'ordre est fixé dans accueil.css : en cours, prochaine, historique. *@
+<div class="client">
+    <div class="client-colonne">
+        <section class="bloc" aria-labelledby="titre-en-cours">
+            <h2 class="h3" id="titre-en-cours">@(enCours.Count > 1 ? "Commandes en cours" : "Commande en cours")</h2>
+            @if (enCours.Count == 0)
+            {
+                <p class="vide-discret">@(commandes.Count < 5 ? "Aucune commande en cours." : "Aucune commande en cours parmi vos 5 dernières.") Vous pourrez suivre ici chaque étape de votre prochaine commande.</p>
+            }
+            @foreach (var c in enCours)
+            {
+                int etape = (int)c.Statut + 1;
+                <article class="suivi">
+                    <div class="suivi-tete">
+                        <strong>Commande #@c.IdCommande</strong>
+                        <partial name="_Statut" model="c.Statut" />
+                    </div>
+                    <div class="suivi-etapes" role="img" aria-label="Étape @etape sur 4">
+                        @for (int i = 1; i <= 4; i++)
+                        {
+                            <span class="@(i <= etape ? "fait" : null)"></span>
+                        }
+                    </div>
+                    <p>@Explication(c)</p>
+                    <div class="suivi-pied">
+                        <span>@Lieu(c)<br /><span class="prix">@c.Total.ToString("0.00") DH</span></span>
+                        <a class="btn btn-contour btn-sm" asp-controller="Commandes" asp-action="Details" asp-route-id="@c.IdCommande" aria-label="Voir la commande #@c.IdCommande">Voir la commande</a>
+                    </div>
+                </article>
+            }
+        </section>
+        @if (passees.Count > 0)
+        {
+            <section class="historique" aria-labelledby="titre-passees">
+                <div class="section-tete">
+                    <h2 class="h3" id="titre-passees">Commandes passées</h2>
+                    <a class="lien-suite" asp-controller="Commandes" asp-action="MesCommandes">Mes commandes</a>
+                </div>
+                <ul class="lignes">
+                    @foreach (var c in passees)
+                    {
+                        <li>
+                            <a asp-controller="Commandes" asp-action="Details" asp-route-id="@c.IdCommande">
+                                <span><strong>Commande #@c.IdCommande</strong><small>@c.DateCommande.ToString("d MMMM yyyy")</small></span>
+                                <span class="ligne-fin"><span class="prix">@c.Total.ToString("0.00") DH</span><partial name="_Statut" model="c.Statut" /></span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+    <div class="client-colonne">
+        <section class="bloc" aria-labelledby="titre-prochaine">
+            <h2 class="h3" id="titre-prochaine">Prochaine réservation</h2>
+            @if (prochaine == null)
+            {
+                <p class="vide-discret">Aucune réservation à venir. Votre prochaine table apparaîtra ici.</p>
+            }
+            else
+            {
+                bool commencee = prochaine.DateHeure.Date + prochaine.HeureDebut <= DateTime.Now;
+                <p class="rdv">
+                    @Jour(prochaine.DateHeure)
+                    <span>@prochaine.HeureDebut.ToString(@"hh\:mm") à @prochaine.HeureFin.ToString(@"hh\:mm")</span>
+                </p>
+                <p class="rdv-statut">
+                    <partial name="_Statut" model="prochaine.Statut" />
+                    @if (commencee)
+                    {
+                        <span>Votre créneau a commencé.</span>
+                    }
+                    else if (prochaine.Statut == StatutReservation.EnAttente)
+                    {
+                        <span>Le restaurant doit encore la confirmer.</span>
+                    }
+                </p>
+                <div class="suivi-pied">
+                    <span>Table @prochaine.TableRestaurant?.NumeroTable<br />@Personnes(prochaine.NombrePersonnes)</span>
+                    <a class="btn btn-contour btn-sm" asp-controller="Reservations" asp-action="MesReservations">Voir mes réservations</a>
+                </div>
+            }
+        </section>
+        @if (autres.Count > 0)
+        {
+            <section class="historique" aria-labelledby="titre-autres">
+                <div class="section-tete">
+                    <h2 class="h3" id="titre-autres">Autres réservations</h2>
+                    <a class="lien-suite" asp-controller="Reservations" asp-action="MesReservations">Mes réservations</a>
+                </div>
+                <ul class="lignes">
+                    @foreach (var r in autres)
+                    {
+                        <li>
+                            <div>
+                                <span><strong>@r.DateHeure.ToString("d MMM yyyy") à @r.HeureDebut.ToString(@"hh\:mm")</strong><small>Table @r.TableRestaurant?.NumeroTable, @Personnes(r.NombrePersonnes)</small></span>
+                                <span class="ligne-fin"><partial name="_Statut" model="r.Statut" /></span>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+</div>

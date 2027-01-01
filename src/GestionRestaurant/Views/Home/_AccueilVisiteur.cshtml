@@ -1,0 +1,89 @@
+@{
+    var tables = (List<TableRestaurant>)ViewBag.Tables;
+
+    // Panneau de zellige : 6 rangées de 7 étoiles. "debut" donne la première étoile posée de chaque rangée.
+    int[] debut = { 3, 2, 1, 0, 1, 2 };
+    const int colonnes = 7;
+    // La couleur dépend de la distance au centre du motif (colonne 3, rangée 3)
+    string Couleur(int c, int l) => "zellige-" + (Math.Abs(c - 3) + Math.Abs(l - 3)) % 3;
+}
+
+<section class="ouverture">
+    <div class="container">
+        <div class="ouverture-texte">
+            <h1>Cuisine marocaine, sur place ou à emporter</h1>
+            <p>Réservez votre table ou composez votre commande en ligne. Il vous suffit d'un compte client.</p>
+            <div class="ouverture-actions">
+                <a class="btn btn-lg btn-clair" asp-controller="Reservations" asp-action="Create">Réserver une table</a>
+                <a class="btn btn-lg btn-clair-contour" asp-controller="Commandes" asp-action="Create">Commander</a>
+            </div>
+        </div>
+    </div>
+
+    <svg class="zellige" viewBox="0 0 700 600" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+            <polygon id="z-etoile" points="50,0 35.4,14.6 35.4,35.4 14.6,35.4 0,50 -14.6,35.4 -35.4,35.4 -35.4,14.6 -50,0 -35.4,-14.6 -35.4,-35.4 -14.6,-35.4 0,-50 14.6,-35.4 35.4,-35.4 35.4,-14.6" />
+            <polygon id="z-croix" points="0,50 14.6,35.4 14.6,14.6 35.4,14.6 50,0 35.4,-14.6 14.6,-14.6 14.6,-35.4 0,-50 -14.6,-35.4 -14.6,-14.6 -35.4,-14.6 -50,0 -35.4,14.6 -14.6,14.6 -14.6,35.4" />
+        </defs>
+        @for (int l = 0; l < debut.Length; l++)
+        {
+            for (int c = debut[l]; c < colonnes; c++)
+            {
+                <g class="@Couleur(c, l)" transform="translate(@(c * 100 + 50) @(l * 100 + 50))">
+                    <use href="#z-etoile" class="z-fond" />
+                    <use href="#z-etoile" class="z-coeur" transform="scale(.5)" />
+                </g>
+            }
+        }
+        @* Une croix remplit le vide entre quatre étoiles *@
+        @for (int l = 0; l <= debut.Length; l++)
+        {
+            int haut = l > 0 ? debut[l - 1] : 0;
+            int bas = l < debut.Length ? debut[l] : 0;
+            for (int c = Math.Max(haut, bas) + 1; c <= colonnes; c++)
+            {
+                <use href="#z-croix" class="z-croix" transform="translate(@(c * 100) @(l * 100))" />
+            }
+        }
+    </svg>
+</section>
+
+<div class="container demarches">
+    <section aria-labelledby="titre-reserver">
+        <h2 id="titre-reserver">Réserver une table</h2>
+        <ol>
+            <li><strong>Indiquez votre venue.</strong> Le jour, l'heure de début, l'heure de fin et le nombre de personnes.</li>
+            <li>
+                <strong>Choisissez votre table.</strong>
+                @if (tables.Count > 1 && tables.Min(t => t.Capacite) < tables.Max(t => t.Capacite))
+                {
+                    @:Nos tables accueillent de @tables.Min(t => t.Capacite) à @tables.Max(t => t.Capacite)&nbsp;personnes.
+                }
+                else
+                {
+                    @:Vérifiez que sa capacité convient à votre groupe.
+                }
+            </li>
+            <li><strong>Attendez la confirmation.</strong> Le restaurant confirme votre demande et son statut change dans «&nbsp;Mes&nbsp;réservations&nbsp;».</li>
+        </ol>
+    </section>
+    <section aria-labelledby="titre-commander">
+        <h2 id="titre-commander">Commander</h2>
+        <ol>
+            <li><strong>Sur place ou à emporter.</strong> Sur place, vous indiquez votre table.</li>
+            <li><strong>Composez votre commande.</strong> Choisissez les plats et les quantités, et précisez vos préférences pour chaque plat.</li>
+            <li><strong>Suivez sa préparation.</strong> De la validation jusqu'au moment où elle est prête, dans «&nbsp;Mes&nbsp;commandes&nbsp;».</li>
+        </ol>
+    </section>
+</div>
+
+<section class="container compte-invite" aria-labelledby="titre-compte">
+    <div>
+        <h2 id="titre-compte">Première visite ?</h2>
+        <p>Créez votre compte client pour réserver, commander et retrouver votre historique.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-contour" asp-controller="Account" asp-action="Register">Créer un compte</a>
+        <a class="btn btn-discret" asp-controller="Account" asp-action="Login">Se connecter</a>
+    </div>
+</section>
