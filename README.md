@@ -4,6 +4,14 @@ Projet .NET : **ASP.NET Core MVC (.NET 8) + Entity Framework Core + SQL Server**
 
 **Objectif :** assurer une gestion efficace pour offrir une expérience culinaire de qualité tout en maintenant la rentabilité du restaurant.
 
+## Aperçu
+
+![Accueil du site](docs/captures/accueil-visiteur.webp)
+
+| Espace client | La carte |
+| --- | --- |
+| ![Espace client avec le suivi de commande](docs/captures/espace-client.webp) | ![Carte des plats en photos](docs/captures/carte.webp) |
+
 ## Équipe
 
 Fayssal Abaibat · Walid Anadif · Aymane Rabi · Ismail El Idrissi · Ilyass El Harrak
