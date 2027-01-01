@@ -93,12 +93,12 @@ Détails de l'implémentation : [docs/README-commandes.md](docs/README-commandes
 **Responsable :** à définir · **Branche :** `feature/ventes`
 **Classes :** Vente, Facture, Horaire, Tache
 
-- [ ] Enregistrer les ventes
-- [ ] Générer la facture et appliquer une remise
-- [ ] Consulter les ventes
-- [ ] Gestion des horaires
-- [ ] Gestion des tâches
-- [ ] Base de données · Backend · Interface · Tests
+- [x] Enregistrer les ventes
+- [x] Générer la facture et appliquer une remise
+- [x] Consulter les ventes
+- [x] Gestion des horaires
+- [x] Gestion des tâches
+- [x] Base de données · Backend · Interface · Tests
 
 ## Lancer le projet
 
@@ -136,6 +136,22 @@ dotnet test                                  # lance les tests
 ```
 
 Un gérant est créé au premier lancement : **gerant@restaurant.ma** / **Gerant@123**.
+
+### Activation du compte par email
+
+Après l'inscription (ou l'ajout d'un employé par le gérant), le compte reçoit un lien par email. La connexion est refusée tant que le lien n'est pas ouvert. Le lien est valable 24 heures.
+
+Sans configuration, en développement, l'email n'est pas envoyé : il s'affiche dans la **console** de l'application, avec le lien à ouvrir.
+
+Pour envoyer de vrais emails avec Gmail, créez un [mot de passe d'application](https://myaccount.google.com/apppasswords) (la validation en deux étapes doit être activée), puis :
+
+```bash
+cd src/GestionRestaurant
+dotnet user-secrets set "Email:Utilisateur" "votre.adresse@gmail.com"
+dotnet user-secrets set "Email:MotDePasse" "le mot de passe d'application"
+```
+
+Dans Visual Studio : clic droit sur le projet > Gérer les secrets utilisateur. **Ne mettez jamais ce mot de passe dans `appsettings.json`** : le dépôt est public.
 
 ### Structure
 

@@ -1,0 +1,16 @@
+@model GestionRestaurant.Models.Tache
+@{
+    ViewData["Title"] = "Supprimer la tâche";
+}
+
+<h2 class="mb-3">Supprimer la tâche</h2>
+
+<div class="alert alert-warning">
+    Voulez-vous vraiment supprimer la tâche <strong>@Model.Description</strong> (@Model.Employe?.NomComplet) ?
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" name="id" value="@Model.IdTache" />
+    <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+    <a asp-action="Index" class="btn btn-link">Annuler</a>
+</form>

@@ -16,5 +16,8 @@ namespace GestionRestaurant.Models
         [Display(Name = "Rôle")]
         public int RoleId { get; set; }
         public Role? Role { get; set; }
+
+        public List<Horaire> Horaires { get; set; } = new();
+        public List<Tache> Taches { get; set; } = new();
     }
 }

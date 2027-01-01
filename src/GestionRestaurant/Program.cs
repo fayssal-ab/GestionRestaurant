@@ -15,6 +15,19 @@ builder.Services.AddDbContext<RestaurantContext>(options =>
 
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<CommandeService>();
+builder.Services.AddScoped<VenteService>();
+builder.Services.AddScoped<ActivationService>();
+
+// Emails : sans compte configuré, en développement, le message s'affiche dans la console
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Email"));
+if (builder.Environment.IsDevelopment() && string.IsNullOrEmpty(builder.Configuration["Email:Utilisateur"]))
+{
+    builder.Services.AddScoped<IEmailService, ConsoleEmailService>();
+}
+else
+{
+    builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+}
 
 // Connexion par cookie : où envoyer l'utilisateur s'il n'est pas connecté ou s'il n'a pas le droit
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

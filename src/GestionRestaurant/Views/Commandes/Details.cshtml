@@ -96,7 +96,15 @@
                         }
                         else
                         {
-                            <p class="text-muted mb-0">Cette commande est clôturée.</p>
+                            <p class="text-muted">Cette commande est clôturée.</p>
+                            if (Model.Vente != null)
+                            {
+                                <a asp-controller="Ventes" asp-action="Facture" asp-route-id="@Model.Vente.IdVente" class="btn btn-sm btn-resto">Voir la facture</a>
+                            }
+                            else if (Model.Statut == StatutCommande.Servie)
+                            {
+                                <a asp-controller="Ventes" asp-action="Create" asp-route-commandeId="@Model.IdCommande" class="btn btn-sm btn-resto">Enregistrer la vente</a>
+                            }
                         }
                     }
                     else if (Model.Statut == StatutCommande.EnAttente)

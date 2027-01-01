@@ -1,0 +1,30 @@
+@model GestionRestaurant.Models.Horaire
+@* Champs communs aux pages Ajouter et Modifier *@
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<input type="hidden" asp-for="IdHoraire" />
+
+<div class="mb-3">
+    <label asp-for="EmployeId" class="form-label"></label>
+    <select asp-for="EmployeId" asp-items="ViewBag.Employes" class="form-select">
+        <option value="0">-- Choisir --</option>
+    </select>
+    <span asp-validation-for="EmployeId" class="text-danger small"></span>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Jour" class="form-label"></label>
+        <select asp-for="Jour" asp-items="Html.GetEnumSelectList<JourSemaine>()" class="form-select"></select>
+        <span asp-validation-for="Jour" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="HeureDebut" class="form-label"></label>
+        <input asp-for="HeureDebut" type="time" asp-format="{0:hh\:mm}" class="form-control" />
+        <span asp-validation-for="HeureDebut" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="HeureFin" class="form-label"></label>
+        <input asp-for="HeureFin" type="time" asp-format="{0:hh\:mm}" class="form-control" />
+        <span asp-validation-for="HeureFin" class="text-danger small"></span>
+    </div>
+</div>

@@ -14,11 +14,13 @@ namespace GestionRestaurant.Controllers
     {
         private readonly RestaurantContext db;
         private readonly AuthService auth;
+        private readonly ActivationService activation;
 
-        public AccountController(RestaurantContext context, AuthService authService)
+        public AccountController(RestaurantContext context, AuthService authService, ActivationService activationService)
         {
             db = context;
             auth = authService;
+            activation = activationService;
         }
 
         // ---------- Inscription (clients) ----------
@@ -51,9 +53,56 @@ namespace GestionRestaurant.Controllers
             db.Clients.Add(client);
             db.SaveChanges();
 
-            // Le client est connecté directement après l'inscription
-            await Connecter(client);
-            return RedirectToAction("Index", "Home");
+            // Le client doit activer son compte par email avant de se connecter
+            if (await activation.EnvoyerLienAsync(client, LienActivation))
+            {
+                TempData["Succes"] = $"Compte créé. Ouvrez le lien envoyé à {client.Email} pour l'activer.";
+                return RedirectToAction(nameof(Login));
+            }
+            TempData["Erreur"] = "Compte créé, mais l'email d'activation n'est pas parti. Demandez un nouveau lien.";
+            return RedirectToAction(nameof(RenvoyerActivation));
+        }
+
+        // ---------- Activation du compte par email ----------
+
+        // Page ouverte par le lien reçu par email
+        public async Task<IActionResult> Activer(int id, string? jeton)
+        {
+            if (await activation.ActiverAsync(id, jeton))
+            {
+                TempData["Succes"] = "Votre compte est activé. Vous pouvez vous connecter.";
+                return RedirectToAction(nameof(Login));
+            }
+            TempData["Erreur"] = "Ce lien n'est pas valable ou a expiré. Demandez un nouveau lien.";
+            return RedirectToAction(nameof(RenvoyerActivation));
+        }
+
+        public IActionResult RenvoyerActivation()
+        {
+            return View(new RenvoyerActivationViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RenvoyerActivation(RenvoyerActivationViewModel model)
+        {
+            if (!ModelState.IsValid) return View(model);
+
+            string email = AuthService.NormaliserEmail(model.Email);
+            var utilisateur = db.Utilisateurs.FirstOrDefault(u => u.Email == email);
+            if (utilisateur != null && ActivationService.PeutRenvoyer(utilisateur))
+            {
+                await activation.EnvoyerLienAsync(utilisateur, LienActivation);
+            }
+
+            // Même message dans tous les cas pour ne pas dire si l'email existe
+            TempData["Succes"] = "Si un compte attend son activation avec cet email, un lien vient d'être envoyé. Attendez une minute avant d'en demander un autre.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        private string LienActivation(int id, string jeton)
+        {
+            return Url.Action(nameof(Activer), "Account", new { id, jeton }, Request.Scheme)!;
         }
 
         // ---------- Connexion / déconnexion ----------
@@ -74,6 +123,12 @@ namespace GestionRestaurant.Controllers
             {
                 // Même message dans les deux cas pour ne pas dire si l'email existe
                 ModelState.AddModelError("", "Email ou mot de passe incorrect");
+                return View(model);
+            }
+
+            if (!utilisateur.EmailConfirme)
+            {
+                ModelState.AddModelError("", "Votre compte n'est pas encore activé. Ouvrez le lien reçu par email.");
                 return View(model);
             }
 

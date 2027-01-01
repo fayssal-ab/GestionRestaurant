@@ -9,6 +9,8 @@
     <a asp-action="Create" class="btn btn-resto">+ Nouvel employé</a>
 </div>
 
+<partial name="_Messages" />
+
 <form asp-action="Index" method="get" class="row g-2 mb-3">
     <div class="col-md-5">
         <input type="text" name="recherche" value="@ViewBag.Recherche" class="form-control" placeholder="Rechercher par nom ou email" />
@@ -29,6 +31,7 @@ else
             <tr>
                 <th>Nom</th>
                 <th>Email</th>
+                <th>Compte</th>
                 <th>Type</th>
                 <th>Rôle</th>
                 <th>Embauché le</th>
@@ -42,6 +45,16 @@ else
                 <tr>
                     <td>@e.NomComplet</td>
                     <td>@e.Email</td>
+                    <td>
+                        @if (e.EmailConfirme)
+                        {
+                            <span class="badge bg-success">Activé</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">En attente</span>
+                        }
+                    </td>
                     <td><span class="badge bg-secondary">@AuthService.TypeDe(e)</span></td>
                     <td>@e.Role?.Nom</td>
                     <td>@e.DateEmbauche.ToString("dd/MM/yyyy")</td>

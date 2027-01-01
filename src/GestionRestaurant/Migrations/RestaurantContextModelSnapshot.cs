@@ -64,6 +64,65 @@ namespace GestionRestaurant.Migrations
                     b.ToTable("Commandes");
                 });
 
+            modelBuilder.Entity("GestionRestaurant.Models.Facture", b =>
+                {
+                    b.Property<int>("IdFacture")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdFacture"));
+
+                    b.Property<DateTime>("DateFacture")
+                        .HasColumnType("datetime2");
+
+                    b.Property<double>("MontantHT")
+                        .HasColumnType("float");
+
+                    b.Property<double>("MontantTTC")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Remise")
+                        .HasColumnType("float");
+
+                    b.Property<int>("VenteId")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdFacture");
+
+                    b.HasIndex("VenteId")
+                        .IsUnique();
+
+                    b.ToTable("Factures");
+                });
+
+            modelBuilder.Entity("GestionRestaurant.Models.Horaire", b =>
+                {
+                    b.Property<int>("IdHoraire")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdHoraire"));
+
+                    b.Property<int>("EmployeId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeSpan>("HeureDebut")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan>("HeureFin")
+                        .HasColumnType("time");
+
+                    b.Property<string>("Jour")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("IdHoraire");
+
+                    b.HasIndex("EmployeId");
+
+                    b.ToTable("Horaires");
+                });
+
             modelBuilder.Entity("GestionRestaurant.Models.LigneCommande", b =>
                 {
                     b.Property<int>("IdLigneCommande")
@@ -211,6 +270,39 @@ namespace GestionRestaurant.Migrations
                     b.ToTable("TablesRestaurant");
                 });
 
+            modelBuilder.Entity("GestionRestaurant.Models.Tache", b =>
+                {
+                    b.Property<int>("IdTache")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdTache"));
+
+                    b.Property<DateTime>("DateDebut")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DateFin")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("EmployeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Statut")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("IdTache");
+
+                    b.HasIndex("EmployeId");
+
+                    b.ToTable("Taches");
+                });
+
             modelBuilder.Entity("GestionRestaurant.Models.Utilisateur", b =>
                 {
                     b.Property<int>("IdUtilisateur")
@@ -223,6 +315,16 @@ namespace GestionRestaurant.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("EmailConfirme")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("JetonActivation")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("JetonExpiration")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("MotDePasse")
                         .IsRequired()
@@ -257,6 +359,31 @@ namespace GestionRestaurant.Migrations
                     b.HasDiscriminator<string>("TypeUtilisateur").HasValue("Utilisateur");
 
                     b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("GestionRestaurant.Models.Vente", b =>
+                {
+                    b.Property<int>("IdVente")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdVente"));
+
+                    b.Property<int>("CommandeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DateVente")
+                        .HasColumnType("datetime2");
+
+                    b.Property<double>("MontantTotal")
+                        .HasColumnType("float");
+
+                    b.HasKey("IdVente");
+
+                    b.HasIndex("CommandeId")
+                        .IsUnique();
+
+                    b.ToTable("Ventes");
                 });
 
             modelBuilder.Entity("GestionRestaurant.Models.Client", b =>
@@ -327,6 +454,28 @@ namespace GestionRestaurant.Migrations
                     b.Navigation("TableRestaurant");
                 });
 
+            modelBuilder.Entity("GestionRestaurant.Models.Facture", b =>
+                {
+                    b.HasOne("GestionRestaurant.Models.Vente", "Vente")
+                        .WithOne("Facture")
+                        .HasForeignKey("GestionRestaurant.Models.Facture", "VenteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Vente");
+                });
+
+            modelBuilder.Entity("GestionRestaurant.Models.Horaire", b =>
+                {
+                    b.HasOne("GestionRestaurant.Models.Employe", "Employe")
+                        .WithMany("Horaires")
+                        .HasForeignKey("EmployeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Employe");
+                });
+
             modelBuilder.Entity("GestionRestaurant.Models.LigneCommande", b =>
                 {
                     b.HasOne("GestionRestaurant.Models.Commande", "Commande")
@@ -365,6 +514,28 @@ namespace GestionRestaurant.Migrations
                     b.Navigation("TableRestaurant");
                 });
 
+            modelBuilder.Entity("GestionRestaurant.Models.Tache", b =>
+                {
+                    b.HasOne("GestionRestaurant.Models.Employe", "Employe")
+                        .WithMany("Taches")
+                        .HasForeignKey("EmployeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Employe");
+                });
+
+            modelBuilder.Entity("GestionRestaurant.Models.Vente", b =>
+                {
+                    b.HasOne("GestionRestaurant.Models.Commande", "Commande")
+                        .WithOne("Vente")
+                        .HasForeignKey("GestionRestaurant.Models.Vente", "CommandeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Commande");
+                });
+
             modelBuilder.Entity("GestionRestaurant.Models.Employe", b =>
                 {
                     b.HasOne("GestionRestaurant.Models.Role", "Role")
@@ -379,6 +550,8 @@ namespace GestionRestaurant.Migrations
             modelBuilder.Entity("GestionRestaurant.Models.Commande", b =>
                 {
                     b.Navigation("Lignes");
+
+                    b.Navigation("Vente");
                 });
 
             modelBuilder.Entity("GestionRestaurant.Models.Role", b =>
@@ -389,6 +562,18 @@ namespace GestionRestaurant.Migrations
             modelBuilder.Entity("GestionRestaurant.Models.TableRestaurant", b =>
                 {
                     b.Navigation("Reservations");
+                });
+
+            modelBuilder.Entity("GestionRestaurant.Models.Vente", b =>
+                {
+                    b.Navigation("Facture");
+                });
+
+            modelBuilder.Entity("GestionRestaurant.Models.Employe", b =>
+                {
+                    b.Navigation("Horaires");
+
+                    b.Navigation("Taches");
                 });
 
             modelBuilder.Entity("GestionRestaurant.Models.Serveur", b =>

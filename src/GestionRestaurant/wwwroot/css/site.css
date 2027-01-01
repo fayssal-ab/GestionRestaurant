@@ -44,3 +44,16 @@ a {
 .btn-link.nav-link {
   color: rgba(255, 255, 255, 0.85);
 }
+
+/* Impression de la facture : on garde seulement la facture */
+@media print {
+  header,
+  footer,
+  .alert {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+}

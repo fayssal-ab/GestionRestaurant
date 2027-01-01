@@ -1,0 +1,37 @@
+@model GestionRestaurant.Models.Tache
+@* Champs communs aux pages Ajouter et Modifier *@
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<input type="hidden" asp-for="IdTache" />
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <input asp-for="Description" class="form-control" />
+    <span asp-validation-for="Description" class="text-danger small"></span>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="EmployeId" class="form-label"></label>
+        <select asp-for="EmployeId" asp-items="ViewBag.Employes" class="form-select">
+            <option value="0">-- Choisir --</option>
+        </select>
+        <span asp-validation-for="EmployeId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Statut" class="form-label"></label>
+        <select asp-for="Statut" asp-items="Html.GetEnumSelectList<StatutTache>()" class="form-select"></select>
+        <span asp-validation-for="Statut" class="text-danger small"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="DateDebut" class="form-label"></label>
+        <input asp-for="DateDebut" class="form-control" />
+        <span asp-validation-for="DateDebut" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="DateFin" class="form-label"></label>
+        <input asp-for="DateFin" class="form-control" />
+        <span asp-validation-for="DateFin" class="text-danger small"></span>
+    </div>
+</div>

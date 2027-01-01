@@ -1,0 +1,24 @@
+@model GestionRestaurant.Models.Commande
+@{
+    ViewData["Title"] = "Enregistrer la vente";
+}
+
+<h2 class="mb-4">Enregistrer la vente : commande #@Model.IdCommande</h2>
+
+<div class="card shadow-sm col-lg-8">
+    <div class="card-body">
+        <p>Client : <strong>@Model.Client?.NomComplet</strong></p>
+        <partial name="_Lignes" model="Model" />
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" name="commandeId" value="@Model.IdCommande" />
+            <div class="mb-3 col-md-4">
+                <label for="remise" class="form-label">Remise (%)</label>
+                <input type="number" id="remise" name="remise" value="0" min="0" max="100" step="0.01" required class="form-control" />
+            </div>
+            <button type="submit" class="btn btn-resto">Enregistrer et créer la facture</button>
+            <a asp-action="AEncaisser" class="btn btn-link">Annuler</a>
+        </form>
+    </div>
+</div>

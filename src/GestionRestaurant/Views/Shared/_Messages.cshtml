@@ -1,0 +1,9 @@
+@* Messages affichés après une action *@
+@if (TempData["Succes"] != null)
+{
+    <div class="alert alert-success" role="alert">@TempData["Succes"]</div>
+}
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger" role="alert">@TempData["Erreur"]</div>
+}

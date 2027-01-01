@@ -4,6 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>gestion-restaurant-5f0c7c1e</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

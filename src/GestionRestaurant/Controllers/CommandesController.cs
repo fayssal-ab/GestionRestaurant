@@ -89,6 +89,7 @@ namespace GestionRestaurant.Controllers
                 .Include(c => c.TableRestaurant)
                 .Include(c => c.Lignes)
                     .ThenInclude(l => l.Plat)
+                .Include(c => c.Vente)
                 .FirstOrDefaultAsync(c => c.IdCommande == id.Value);
 
             if (commande == null)
@@ -346,6 +347,13 @@ namespace GestionRestaurant.Controllers
         [Authorize(Roles = "Serveur,Gerant")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            // Une commande payée reste dans l'historique des ventes
+            if (await _context.Ventes.AnyAsync(v => v.CommandeId == id))
+            {
+                TempData["Erreur"] = $"La commande #{id} est déjà payée, elle ne peut pas être supprimée.";
+                return RedirectToAction(nameof(Index));
+            }
+
             var commande = await _context.Commandes.FindAsync(id);
             if (commande != null)
             {

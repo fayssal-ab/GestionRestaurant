@@ -16,11 +16,13 @@ namespace GestionRestaurant.Controllers
     {
         private readonly RestaurantContext db;
         private readonly AuthService auth;
+        private readonly ActivationService activation;
 
-        public EmployesController(RestaurantContext context, AuthService authService)
+        public EmployesController(RestaurantContext context, AuthService authService, ActivationService activationService)
         {
             db = context;
             auth = authService;
+            activation = activationService;
         }
 
         // Liste des employés, avec une recherche par nom ou email
@@ -56,7 +58,7 @@ namespace GestionRestaurant.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(EmployeViewModel model)
+        public async Task<IActionResult> Create(EmployeViewModel model)
         {
             if (string.IsNullOrEmpty(model.MotDePasse))
             {
@@ -79,6 +81,9 @@ namespace GestionRestaurant.Controllers
 
             db.Employes.Add(employe);
             db.SaveChanges();
+
+            // L'employé active son compte avec le lien reçu par email
+            await EnvoyerActivation(employe);
             return RedirectToAction("Index");
         }
 
@@ -107,7 +112,7 @@ namespace GestionRestaurant.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(EmployeViewModel model)
+        public async Task<IActionResult> Edit(EmployeViewModel model)
         {
             var employe = db.Employes.Find(model.IdUtilisateur);
             if (employe == null) return NotFound();
@@ -124,6 +129,7 @@ namespace GestionRestaurant.Controllers
             }
 
             // Le type (Serveur / Gerant) ne change pas à la modification
+            string ancienEmail = employe.Email;
             CopierInfos(model, employe);
 
             // Mot de passe vide = on garde l'ancien
@@ -133,6 +139,12 @@ namespace GestionRestaurant.Controllers
             }
 
             db.SaveChanges();
+
+            // Email corrigé avant l'activation : on envoie un lien à la nouvelle adresse
+            if (!employe.EmailConfirme && employe.Email != ancienEmail)
+            {
+                await EnvoyerActivation(employe);
+            }
             return RedirectToAction("Index");
         }
 
@@ -166,6 +178,21 @@ namespace GestionRestaurant.Controllers
         }
 
         // ---------- Méthodes utilisées par les actions ----------
+
+        private async Task EnvoyerActivation(Employe employe)
+        {
+            bool envoye = await activation.EnvoyerLienAsync(employe,
+                (id, jeton) => Url.Action("Activer", "Account", new { id, jeton }, Request.Scheme)!);
+
+            if (envoye)
+            {
+                TempData["Succes"] = $"Un lien d'activation a été envoyé à {employe.Email}.";
+            }
+            else
+            {
+                TempData["Erreur"] = $"L'email d'activation n'est pas parti. {employe.NomComplet} peut demander un nouveau lien depuis la page de connexion.";
+            }
+        }
 
         // Liste déroulante des rôles dans le formulaire
         private void ChargerRoles()

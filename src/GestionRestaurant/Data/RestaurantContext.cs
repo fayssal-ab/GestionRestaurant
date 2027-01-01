@@ -29,6 +29,12 @@ namespace GestionRestaurant.Data
         public DbSet<Commande> Commandes { get; set; }
         public DbSet<LigneCommande> LignesCommande { get; set; }
 
+        // ===== Partie 5 : Ventes et planning =====
+        public DbSet<Vente> Ventes { get; set; }
+        public DbSet<Facture> Factures { get; set; }
+        public DbSet<Horaire> Horaires { get; set; }
+        public DbSet<Tache> Taches { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -111,6 +117,42 @@ namespace GestionRestaurant.Data
                 .WithMany()
                 .HasForeignKey(l => l.PlatId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // ===== Partie 5 : Ventes et planning =====
+            // Une commande génère 0..1 vente. Une commande payée ne peut plus être supprimée.
+            modelBuilder.Entity<Vente>()
+                .HasOne(v => v.Commande)
+                .WithOne(c => c.Vente)
+                .HasForeignKey<Vente>(v => v.CommandeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Une vente possède une facture
+            modelBuilder.Entity<Facture>()
+                .HasOne(f => f.Vente)
+                .WithOne(v => v.Facture)
+                .HasForeignKey<Facture>(f => f.VenteId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Horaire>()
+                .Property(h => h.Jour)
+                .HasConversion<string>();
+
+            modelBuilder.Entity<Tache>()
+                .Property(t => t.Statut)
+                .HasConversion<string>();
+
+            // Les horaires et les tâches sont supprimés avec l'employé
+            modelBuilder.Entity<Horaire>()
+                .HasOne(h => h.Employe)
+                .WithMany(e => e.Horaires)
+                .HasForeignKey(h => h.EmployeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Tache>()
+                .HasOne(t => t.Employe)
+                .WithMany(e => e.Taches)
+                .HasForeignKey(t => t.EmployeId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }
