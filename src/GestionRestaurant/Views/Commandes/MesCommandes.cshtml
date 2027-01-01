@@ -1,106 +1,83 @@
-@using GestionRestaurant.Models
 @using GestionRestaurant.Services
-@model IEnumerable<GestionRestaurant.Models.Commande>
-
+@model IEnumerable<Commande>
 @{
     ViewData["Title"] = "Mes commandes";
-}
+    bool Terminee(Commande c) => c.Statut is StatutCommande.Servie or StatutCommande.Annulee;
+    var enCours = Model.Where(c => !Terminee(c)).ToList();
+    var terminees = Model.Where(Terminee).ToList();
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+    string Quand(DateTime d) => d.Date == DateTime.Today ? $"aujourd'hui à {d:HH:mm}" : $"le {d:dd/MM/yyyy} à {d:HH:mm}";
+    string Lieu(Commande c) => CommandeService.LibelleMode(c.ModeCommande) + (c.TableRestaurant != null ? $", table {c.TableRestaurant.NumeroTable}" : "");
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/commandes.css" asp-append-version="true" /> }
+
+<div class="page-tete">
     <div>
-        <h2>Mes commandes</h2>
-        <p class="text-muted mb-0">Consultez l'historique et le statut de vos commandes.</p>
+        <h1>Mes commandes</h1>
     </div>
-    <a asp-action="Create" class="btn btn-resto">Passer une commande</a>
+    @if (Model.Any())
+    {
+        <div class="page-actions">
+            <a asp-action="Create" class="btn btn-resto">Passer une commande</a>
+        </div>
+    }
 </div>
-
-@if (TempData["Succes"] != null)
-{
-    <div class="alert alert-success">@TempData["Succes"]</div>
-}
-@if (TempData["Erreur"] != null)
-{
-    <div class="alert alert-danger">@TempData["Erreur"]</div>
-}
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">
-        Vous n'avez passé aucune commande pour le moment.
-    </div>
+    <partial name="_EtatVide" model='new EtatVide("bi-bag", "Aucune commande pour le moment", "Choisissez vos plats, sur place ou à emporter. Vous suivrez ici leur préparation.", Url.Action("Create"), "Passer une commande")' />
 }
-else
+
+@if (enCours.Any())
 {
-    <div class="table-responsive">
-        <table class="table table-hover align-middle bg-white shadow-sm">
-            <thead class="table-dark">
-                <tr>
-                    <th>#</th>
-                    <th>Date</th>
-                    <th>Mode / Table</th>
-                    <th>Plats</th>
-                    <th class="text-end">Total</th>
-                    <th>Statut</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var cmd in Model)
-                {
-                    <tr>
-                        <td class="fw-bold">#@cmd.IdCommande</td>
-                        <td>@cmd.DateCommande.ToString("dd/MM/yyyy HH:mm")</td>
-                        <td>
-                            @if (cmd.ModeCommande == ModeCommande.SUR_PLACE)
+    <section aria-labelledby="titre-en-cours">
+        <h2 id="titre-en-cours" class="mb-3">En cours</h2>
+        <div class="en-cours">
+            @foreach (var cmd in enCours)
+            {
+                <article class="bloc commande-carte" aria-labelledby="commande-@(cmd.IdCommande)">
+                    <div class="commande-carte-tete">
+                        <h3 id="commande-@(cmd.IdCommande)">Commande #@cmd.IdCommande</h3>
+                        <partial name="_Statut" model="cmd.Statut" />
+                    </div>
+                    <p>@Lieu(cmd), passée @Quand(cmd.DateCommande)</p>
+                    <partial name="_LignesResume" model="cmd.Lignes" />
+                    <div class="commande-carte-pied">
+                        <span class="prix">@cmd.Total.ToString("0.00") DH</span>
+                        <div class="actions">
+                            @if (cmd.Statut == StatutCommande.EnAttente)
                             {
-                                <span class="badge bg-dark">Sur place</span>
-                                <div class="small text-muted">
-                                    @(cmd.TableRestaurant != null ? $"Table {cmd.TableRestaurant.NumeroTable}" : "Table —")
-                                </div>
+                                <form asp-action="Annuler" asp-route-id="@cmd.IdCommande" method="post"
+                                      data-confirmer="La commande #@cmd.IdCommande (@cmd.Total.ToString("0.00") DH) sera annulée." data-confirmer-titre="Annuler cette commande ?" data-confirmer-action="Annuler la commande">
+                                    <button type="submit" class="btn btn-sm btn-discret texte-rouge"><span>Annuler<span class="visually-hidden"> la commande #@cmd.IdCommande</span></span></button>
+                                </form>
                             }
-                            else
-                            {
-                                <span class="badge bg-secondary">À emporter</span>
-                            }
-                        </td>
-                        <td>
-                            <ul class="list-unstyled mb-0 small">
-                                @foreach (var l in cmd.Lignes)
-                                {
-                                    <li>
-                                        <strong>@l.Quantite &times;</strong> @(l.Plat?.Nom ?? $"Plat #{l.PlatId}")
-                                        @if (!string.IsNullOrWhiteSpace(l.Personnalisation))
-                                        {
-                                            <span class="text-muted fst-italic">(@l.Personnalisation)</span>
-                                        }
-                                    </li>
-                                }
-                            </ul>
-                        </td>
-                        <td class="text-end fw-bold text-nowrap">@cmd.Total.ToString("0.00") DH</td>
-                        <td>
-                            <span class="badge @CommandeService.ClasseBadgeStatut(cmd.Statut)">
-                                @CommandeService.LibelleStatut(cmd.Statut)
-                            </span>
-                        </td>
-                        <td>
-                            <div class="d-flex gap-1">
-                                <a asp-action="Details" asp-route-id="@cmd.IdCommande" class="btn btn-sm btn-info">Détails</a>
-                                @if (cmd.Statut == StatutCommande.EnAttente)
-                                {
-                                    <form asp-action="Annuler"
-                                          asp-route-id="@cmd.IdCommande"
-                                          method="post"
-                                          class="d-inline"
-                                          onsubmit="return confirm('Voulez-vous vraiment annuler cette commande ?');">
-                                        <button type="submit" class="btn btn-sm btn-danger">Annuler</button>
-                                    </form>
-                                }
-                            </div>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+                            <a asp-action="Details" asp-route-id="@cmd.IdCommande" class="btn btn-sm btn-contour"><span>Suivre<span class="visually-hidden"> la commande #@cmd.IdCommande</span></span></a>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+}
+
+@if (terminees.Any())
+{
+    <section class="@(enCours.Any() ? "section" : null)" aria-labelledby="titre-terminees">
+        <h2 id="titre-terminees" class="mb-3">Terminées</h2>
+        <ul class="historique">
+            @foreach (var cmd in terminees)
+            {
+                <li>
+                    <div>
+                        <a asp-action="Details" asp-route-id="@cmd.IdCommande">Commande #@cmd.IdCommande</a>
+                        <p>@cmd.DateCommande.ToString("dd/MM/yyyy"), @CommandeService.LibelleMode(cmd.ModeCommande).ToLower()</p>
+                    </div>
+                    <p class="historique-plats">@string.Join(", ", cmd.Lignes.Select(l => $"{l.Quantite} × {l.Plat?.Nom ?? "Plat #" + l.PlatId}"))</p>
+                    <partial name="_Statut" model="cmd.Statut" />
+                    <span class="prix">@cmd.Total.ToString("0.00") DH</span>
+                </li>
+            }
+        </ul>
+    </section>
 }
