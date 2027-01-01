@@ -1,0 +1,165 @@
+/* Accueil visiteur. Sans la classe "anime" sur <html> (mouvement réduit, écran très bas, pas de JavaScript),
+   la page est une version fixe et complète. */
+
+:root {
+  --etoile: polygon(100% 50%, 85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50% 100%, 35.4% 85.4%, 14.6% 85.4%, 14.6% 64.6%, 0 50%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%, 50% 0, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%);
+  --scene: calc(100svh - var(--barre-h));
+  --sortie: cubic-bezier(.16, 1, .3, 1);
+  --vert-zellige: #14463d;
+}
+main > .container:empty { display: none; }
+.btn-clair { background: #fff; border-color: #fff; color: var(--brique-fonce); }
+.btn-clair:hover, .btn-clair:focus { background: #f3e4d3; border-color: #f3e4d3; color: var(--brique-fonce); }
+.btn-clair-contour { background: var(--brique); border-color: #fff; color: #fff; }
+.btn-clair-contour:hover, .btn-clair-contour:focus { background: var(--brique-fonce); color: #fff; }
+
+/* ---------- 1. Le mur ---------- */
+.mur { background: var(--brique); color: #fff; }
+.mur-scene { position: relative; overflow: clip; display: flex; align-items: center; min-height: min(var(--scene), 860px); }
+.mur-photo, .mur-zellige { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mur-photo { object-fit: cover; transform-origin: 50% 50%; transform: translateX(18%) scale(1.4); }
+.mur-zellige { touch-action: pan-y; }
+.mur-texte { position: relative; padding-block: var(--e6); pointer-events: none; }
+.mur-texte a { pointer-events: auto; }
+.mur h1 { font-size: clamp(2.9rem, min(7.4vw, 12.5svh), 7rem); line-height: .98; letter-spacing: -.02em; }
+.ligne { display: block; overflow: clip; overflow-clip-margin: .1em; padding-bottom: .1em; margin-bottom: -.1em; }
+.ligne > span { display: block; }
+.mur-texte p { margin: var(--e5) 0; font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); }
+.mur-actions { display: flex; flex-wrap: wrap; gap: var(--e3); }
+.mur :focus-visible { outline-color: #fff; }
+.mur-fin { display: none; }
+
+@media (max-width: 767.98px) {
+  .mur-scene { align-items: flex-end; }
+  .mur-photo { transform: translateY(-19%) scale(1.4); }
+  .mur h1 { font-size: clamp(2.5rem, min(13.2vw, 8.6svh), 4.2rem); }
+  .mur-texte p { margin: var(--e4) 0; }
+  .mur-actions .btn { flex: 1 1 auto; }
+}
+@media (max-width: 400px) {
+  .mur-texte p { font-size: 1rem; }
+  .mur-actions { gap: var(--e2); }
+  .mur-actions .btn { padding-inline: .8rem; font-size: 1rem; }
+}
+/* Sans JavaScript il n'y a pas de carreaux : la photo laisse la place au texte */
+@media (scripting: none) {
+  .mur-photo { left: auto; right: 0; width: 50%; transform: none; }
+}
+@media (scripting: none) and (max-width: 767.98px) {
+  .mur-photo { width: 100%; height: 40%; }
+}
+
+.anime .mur { height: 230svh; }
+.anime .mur-scene { position: sticky; top: var(--barre-h); height: var(--scene); min-height: 0; }
+.anime .mur-photo { will-change: transform; }
+.anime .ligne > span { animation: monte 1s var(--sortie) both; }
+.anime .ligne:nth-child(2) > span { animation-delay: .08s; }
+.anime .ligne:nth-child(3) > span { animation-delay: .16s; }
+.anime .ligne:nth-child(4) > span { animation-delay: .24s; }
+@keyframes monte { from { transform: translateY(110%); } }
+.anime .mur-fin {
+  display: block; position: absolute; left: 0; bottom: 0; margin: 0; max-width: min(88vw, 15em); padding: .6em .8em .7em;
+  background: var(--brique); font-family: var(--titre); font-size: clamp(1.6rem, 1rem + 2.4vw, 3rem); line-height: 1.12; text-wrap: balance;
+  transform: translateY(101%); transition: transform .8s var(--sortie);
+}
+.anime .mur-fin.visible { transform: none; }
+
+/* ---------- 2. Le repas ---------- */
+.repas { color: #fff; background: var(--vert-zellige); }
+.repas-trait, .repas-nav { display: none; }
+.plats { list-style: none; margin: 0 auto; max-width: 1160px; padding: var(--e8) var(--e4); display: grid; gap: var(--e7); grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.plat-photo { aspect-ratio: 1; clip-path: var(--etoile); overflow: hidden; }
+.plat-photo img { width: 100%; height: 100%; object-fit: cover; }
+.plat h3 { margin: var(--e4) 0 var(--e2); font-family: var(--titre); font-weight: 400; font-size: 2rem; line-height: 1.05; }
+.plat p { margin: 0; font-size: var(--t-moyen); max-width: 30ch; }
+
+.anime .repas { height: 460svh; transition: background-color .9s var(--sortie); }
+.anime .repas[data-plat="0"] { background: #2b5733; }
+.anime .repas[data-plat="1"] { background: #7a2a1b; }
+.anime .repas[data-plat="2"] { background: #7d4a0c; }
+.anime .repas[data-plat="3"] { background: #123f52; }
+.anime .repas-scene { position: sticky; top: var(--barre-h); height: var(--scene); overflow: clip; --taille: min(88svh, 52vw); --cx: 72%; --cy: 50%; }
+.anime .plats { position: absolute; inset: 0; max-width: none; padding: 0; display: block; }
+.anime .plat { position: absolute; inset: 0; pointer-events: none; }
+.anime .plat-photo, .anime .repas-trait {
+  position: absolute; left: var(--cx); top: var(--cy); width: var(--taille); height: var(--taille);
+  margin: calc(var(--taille) / -2) 0 0 calc(var(--taille) / -2);
+}
+.anime .plat-photo { transform: translate(var(--px, 0px), var(--py, 0px)) rotate(var(--r, 0deg)) scale(var(--s, 1)); will-change: transform; }
+.anime .plat:not(:first-child) .plat-photo { --s: 0; }
+.anime .plat-photo img { transform: rotate(calc(var(--r, 0deg) * -1)) scale(var(--z, 1.1)); }
+.anime .repas-trait { display: block; overflow: visible; transform: translate(calc(var(--px, 0px) * -1.6), calc(var(--py, 0px) * -1.6)) rotate(var(--rt, 0deg)) scale(1.24); }
+.repas-trait polygon { fill: none; stroke: rgba(255, 255, 255, .38); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.anime .plat-texte { position: absolute; z-index: 2; left: max(5vw, calc(50vw - 568px)); top: 50%; width: 34vw; transform: translateY(-50%); }
+.anime .plat h3 { margin: 0; font-size: clamp(3rem, 7vw, 7.5rem); letter-spacing: -.02em; line-height: 1; width: max-content; max-width: 60vw; overflow: clip; padding: .06em .04em .16em 0; }
+.anime .plat h3 > span { display: block; transform: translateY(115%); transition: transform .45s cubic-bezier(.7, 0, .84, 0); }
+.anime .plat p { margin-top: var(--e3); font-size: clamp(1.125rem, 1rem + .6vw, 1.5rem); max-width: 17em; opacity: 0; transition: opacity .25s; }
+.anime .plat.actif h3 > span { transform: none; transition: transform .9s var(--sortie) .15s; }
+.anime .plat.actif p { opacity: 1; transition: opacity .6s .35s; }
+/* Le texte passe toujours au-dessus des étoiles suivantes */
+.anime .plat { z-index: 0; }
+.anime .plat.actif { z-index: auto; }
+.anime .repas-nav { position: absolute; z-index: 3; left: calc(max(5vw, 50vw - 568px) - 12px); bottom: max(3svh, 12px); display: flex; }
+.repas-nav button { width: 44px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.repas-nav button::before { content: ""; width: 18px; height: 18px; background: rgba(255, 255, 255, .55); clip-path: var(--etoile); transition: transform .5s var(--sortie), background-color .3s; }
+.repas-nav button:hover::before { background: #fff; transform: rotate(45deg); }
+.repas-nav button[aria-current="true"]::before { background: #fff; transform: scale(1.6) rotate(90deg); }
+.repas-nav button:focus-visible { outline-color: #fff; outline-offset: -4px; }
+
+@media (max-width: 767.98px), (max-aspect-ratio: 1/1) {
+  .anime .repas-scene { --taille: min(112vw, 62svh); --cx: 50%; --cy: 36%; }
+  .anime .plat-texte { left: var(--e4); right: var(--e4); width: auto; top: auto; bottom: calc(max(3svh, 12px) + 52px); transform: none; }
+  .anime .plat h3 { font-size: clamp(3rem, min(14vw, 11svh), 7rem); max-width: 100%; }
+  .anime .repas-nav { left: 4px; }
+}
+
+/* ---------- 3. Les portes ---------- */
+.portes { display: flex; }
+.porte { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--e6); padding: var(--e7) var(--e5) var(--e7); color: #fff; text-decoration: none; transition: flex-grow .9s var(--sortie); }
+.porte:hover { color: #fff; }
+.porte-reserver { background: var(--brique); --bois: #5c1d13; --motif: #c98a74; }
+.porte-commander { background: var(--vert-zellige); --bois: #0b2e28; --motif: #7fb3a4; }
+.porte:focus-visible { outline: 3px solid #fff; outline-offset: -8px; }
+.arche { position: relative; display: block; width: min(100%, 380px); height: clamp(320px, 52svh, 560px); border-radius: 190px 190px 0 0; overflow: hidden; perspective: 1100px; background: #120806; box-shadow: 0 0 0 10px var(--bois); transform: translateZ(0); }
+.arche img { width: 100%; height: 100%; object-fit: cover; }
+.porte-texte { display: grid; gap: var(--e3); width: min(100%, 400px); justify-items: start; }
+.porte-texte strong { font-family: var(--titre); font-weight: 400; font-size: clamp(1.9rem, 1.4rem + 1.5vw, 2.75rem); line-height: 1.08; }
+.porte-action { display: inline-flex; align-items: center; gap: var(--e3); min-height: 44px; font-weight: 650; font-size: var(--t-moyen); border-bottom: 2px solid #fff; }
+.porte-action .bi { transition: transform .5s var(--sortie); }
+.porte:hover .porte-action .bi { transform: translateX(8px); }
+.vantail { display: none; }
+
+.anime .vantail {
+  display: block; position: absolute; top: 0; bottom: 0; width: 50.2%; backface-visibility: visible; background-color: var(--bois);
+  transition: transform 1.3s var(--sortie);
+}
+/* Étoiles sculptées, en masque pour prendre la couleur de chaque porte */
+.anime .vantail::before {
+  content: ""; position: absolute; inset: 14px; background: var(--motif);
+  --dessin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg fill='none' stroke='%23000' stroke-width='3'%3E%3Cpath id='e' d='M50 0 35.4 14.6V35.4H14.6L0 50-14.6 35.4H-35.4V14.6L-50 0-35.4-14.6V-35.4H-14.6L0-50 14.6-35.4H35.4V-14.6Z'/%3E%3Cpath d='M25 0 17.7 7.3V17.7H7.3L0 25-7.3 17.7H-17.7V7.3L-25 0-17.7-7.3V-17.7H-7.3L0-25 7.3-17.7H17.7V-7.3Z'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask: var(--dessin) center top / 54px 54px; mask: var(--dessin) center top / 54px 54px;
+}
+.anime .vantail::after { content: ""; position: absolute; top: 56%; width: 16px; height: 16px; border-radius: 50%; background: #e0b25c; box-shadow: 0 0 0 5px var(--bois); }
+.anime .gauche { left: 0; transform-origin: 0 50%; }
+.anime .droite { right: 0; transform-origin: 100% 50%; }
+.anime .gauche::after { right: 8px; }
+.anime .droite::after { left: 8px; }
+.anime .arche img { transform: scale(1.18); transition: transform 1.6s var(--sortie); }
+.anime .porte.vue .gauche { transform: rotateY(24deg); }
+.anime .porte.vue .droite { transform: rotateY(-24deg); }
+.anime .porte:is(:hover, :focus-visible, .ouverte) .gauche { transform: rotateY(98deg); }
+.anime .porte:is(:hover, :focus-visible, .ouverte) .droite { transform: rotateY(-98deg); }
+.anime .porte:is(:hover, :focus-visible, .ouverte) .arche img { transform: scale(1); }
+
+@media (min-width: 768px) {
+  .anime .portes:hover .porte:hover { flex-grow: 1.4; }
+}
+@media (max-width: 767.98px) {
+  .portes { flex-direction: column; }
+  .arche { height: min(112vw, 62svh); max-width: 320px; }
+}
+
+/* ---------- Invitation ---------- */
+.compte-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e4) var(--e5); padding-block: var(--e7); }
+.compte-invite h2 { margin: 0; font-family: var(--titre); font-weight: 400; font-size: 2rem; }
+.compte-invite p { margin: var(--e1) 0 0; color: var(--encre-2); max-width: 56ch; }

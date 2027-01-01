@@ -5,9 +5,28 @@
         : User.IsInRole("Serveur") ? "_AccueilServeur"
         : User.IsInRole("Client") ? "_AccueilClient"
         : "_AccueilVisiteur";
-    ViewData["Large"] = vue == "_AccueilVisiteur";
+    bool visiteur = vue == "_AccueilVisiteur";
+    ViewData["Large"] = visiteur;
 }
 @section Styles {
-    <link rel="stylesheet" href="~/css/pages/accueil.css" asp-append-version="true" />
+    @if (visiteur)
+    {
+        <link rel="stylesheet" href="~/css/pages/visiteur.css" asp-append-version="true" />
+        @* Les scènes animées ne s'activent que si l'écran est assez haut et si le visiteur accepte le mouvement *@
+        <script>
+            if (matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 540px)").matches)
+                document.documentElement.classList.add("anime");
+        </script>
+    }
+    else
+    {
+        <link rel="stylesheet" href="~/css/pages/accueil.css" asp-append-version="true" />
+    }
 }
 <partial name="@vue" />
+@section Scripts {
+    @if (visiteur)
+    {
+        <script src="~/js/visiteur.js" asp-append-version="true"></script>
+    }
+}

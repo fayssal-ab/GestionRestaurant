@@ -1,86 +1,97 @@
 @{
     var tables = (List<TableRestaurant>)ViewBag.Tables;
+    var places = tables.Count > 1 && tables.Min(t => t.Capacite) < tables.Max(t => t.Capacite)
+        ? $"Nos tables accueillent de {tables.Min(t => t.Capacite)} à {tables.Max(t => t.Capacite)} personnes."
+        : "Indiquez combien vous serez.";
 
-    // Panneau de zellige : 6 rangées de 7 étoiles. "debut" donne la première étoile posée de chaque rangée.
-    int[] debut = { 3, 2, 1, 0, 1, 2 };
-    const int colonnes = 7;
-    // La couleur dépend de la distance au centre du motif (colonne 3, rangée 3)
-    string Couleur(int c, int l) => "zellige-" + (Math.Abs(c - 3) + Math.Abs(l - 3)) % 3;
+    // Photos d'illustration : voir wwwroot/img/accueil/CREDITS.md
+    var plats = new[]
+    {
+        (Cle: "salade", Nom: "La salade", Texte: "Tomates, concombres, oignons. On commence frais."),
+        (Cle: "tajine", Nom: "Le tajine", Texte: "Il mijote sous son couvercle et arrive dans son plat."),
+        (Cle: "couscous", Nom: "Le couscous", Texte: "La semoule dessous, les légumes dessus."),
+        (Cle: "the", Nom: "Le thé", Texte: "À la menthe fraîche, versé de haut.")
+    };
 }
 
-<section class="ouverture">
-    <div class="container">
-        <div class="ouverture-texte">
-            <h1>Cuisine marocaine, sur place ou à emporter</h1>
-            <p>Réservez votre table ou composez votre commande en ligne. Il vous suffit d'un compte client.</p>
-            <div class="ouverture-actions">
+@* 1. Le mur de zellige : il s'ouvre autour de la souris, puis en entier au défilement (visiteur.js) *@
+<section class="mur">
+    <div class="mur-scene">
+        <picture>
+            <source media="(max-width: 767.98px)" srcset="~/img/accueil/ouverture-petit.webp" />
+            <img class="mur-photo" src="~/img/accueil/ouverture.webp" width="2000" height="1300" alt="Des convives se servent dans un tajine aux pruneaux et aux amandes" fetchpriority="high" />
+        </picture>
+        <canvas class="mur-zellige" aria-hidden="true"></canvas>
+        <div class="container mur-texte">
+            <h1><span class="ligne"><span>Derrière</span></span> <span class="ligne"><span>le zellige,</span></span> <span class="ligne"><span>la table</span></span> <span class="ligne"><span>est servie</span></span></h1>
+            <p>Cuisine marocaine, sur place ou à emporter.</p>
+            <div class="mur-actions">
                 <a class="btn btn-lg btn-clair" asp-controller="Reservations" asp-action="Create">Réserver une table</a>
                 <a class="btn btn-lg btn-clair-contour" asp-controller="Commandes" asp-action="Create">Commander</a>
             </div>
         </div>
+        <p class="mur-fin">On pose le plat au milieu, et chacun se sert.</p>
     </div>
-
-    <svg class="zellige" viewBox="0 0 700 600" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false">
-        <defs>
-            <polygon id="z-etoile" points="50,0 35.4,14.6 35.4,35.4 14.6,35.4 0,50 -14.6,35.4 -35.4,35.4 -35.4,14.6 -50,0 -35.4,-14.6 -35.4,-35.4 -14.6,-35.4 0,-50 14.6,-35.4 35.4,-35.4 35.4,-14.6" />
-            <polygon id="z-croix" points="0,50 14.6,35.4 14.6,14.6 35.4,14.6 50,0 35.4,-14.6 14.6,-14.6 14.6,-35.4 0,-50 -14.6,-35.4 -14.6,-14.6 -35.4,-14.6 -50,0 -35.4,14.6 -14.6,14.6 -14.6,35.4" />
-        </defs>
-        @for (int l = 0; l < debut.Length; l++)
-        {
-            for (int c = debut[l]; c < colonnes; c++)
-            {
-                <g class="@Couleur(c, l)" transform="translate(@(c * 100 + 50) @(l * 100 + 50))">
-                    <use href="#z-etoile" class="z-fond" />
-                    <use href="#z-etoile" class="z-coeur" transform="scale(.5)" />
-                </g>
-            }
-        }
-        @* Une croix remplit le vide entre quatre étoiles *@
-        @for (int l = 0; l <= debut.Length; l++)
-        {
-            int haut = l > 0 ? debut[l - 1] : 0;
-            int bas = l < debut.Length ? debut[l] : 0;
-            for (int c = Math.Max(haut, bas) + 1; c <= colonnes; c++)
-            {
-                <use href="#z-croix" class="z-croix" transform="translate(@(c * 100) @(l * 100))" />
-            }
-        }
-    </svg>
 </section>
 
-<div class="container demarches">
-    <section aria-labelledby="titre-reserver">
-        <h2 id="titre-reserver">Réserver une table</h2>
-        <ol>
-            <li><strong>Indiquez votre venue.</strong> Le jour, l'heure de début, l'heure de fin et le nombre de personnes.</li>
-            <li>
-                <strong>Choisissez votre table.</strong>
-                @if (tables.Count > 1 && tables.Min(t => t.Capacite) < tables.Max(t => t.Capacite))
-                {
-                    @:Nos tables accueillent de @tables.Min(t => t.Capacite) à @tables.Max(t => t.Capacite)&nbsp;personnes.
-                }
-                else
-                {
-                    @:Vérifiez que sa capacité convient à votre groupe.
-                }
-            </li>
-            <li><strong>Attendez la confirmation.</strong> Le restaurant confirme votre demande et son statut change dans «&nbsp;Mes&nbsp;réservations&nbsp;».</li>
+@* 2. Le repas : une étoile fixe, un plat par écran de défilement *@
+<section class="repas" data-plat="0" aria-labelledby="titre-repas">
+    <div class="repas-scene">
+        <h2 id="titre-repas" class="visually-hidden">Le repas, de la salade au thé</h2>
+        <svg class="repas-trait" viewBox="-52 -52 104 104" aria-hidden="true" focusable="false">
+            <polygon points="50,0 35.4,14.6 35.4,35.4 14.6,35.4 0,50 -14.6,35.4 -35.4,35.4 -35.4,14.6 -50,0 -35.4,-14.6 -35.4,-35.4 -14.6,-35.4 0,-50 14.6,-35.4 35.4,-35.4 35.4,-14.6" />
+        </svg>
+        <ol class="plats">
+            @for (int i = 0; i < plats.Length; i++)
+            {
+                <li class="plat plat-@plats[i].Cle @(i == 0 ? "actif" : null)">
+                    <div class="plat-photo"><img src="~/img/accueil/@(plats[i].Cle).webp" width="1100" height="1100" alt="" loading="lazy" /></div>
+                    <div class="plat-texte">
+                        <h3><span>@plats[i].Nom</span></h3>
+                        <p>@plats[i].Texte</p>
+                    </div>
+                </li>
+            }
         </ol>
-    </section>
-    <section aria-labelledby="titre-commander">
-        <h2 id="titre-commander">Commander</h2>
-        <ol>
-            <li><strong>Sur place ou à emporter.</strong> Sur place, vous indiquez votre table.</li>
-            <li><strong>Composez votre commande.</strong> Choisissez les plats et les quantités, et précisez vos préférences pour chaque plat.</li>
-            <li><strong>Suivez sa préparation.</strong> De la validation jusqu'au moment où elle est prête, dans «&nbsp;Mes&nbsp;commandes&nbsp;».</li>
-        </ol>
-    </section>
-</div>
+        <div class="repas-nav" role="group" aria-label="Choisir un plat">
+            @for (int i = 0; i < plats.Length; i++)
+            {
+                <button type="button" data-aller="@i" aria-label="@plats[i].Nom" aria-current="@(i == 0 ? "true" : "false")"></button>
+            }
+        </div>
+    </div>
+</section>
+
+@* 3. Deux portes : elles s'ouvrent au survol, au focus, ou à l'écran sur téléphone *@
+<section class="portes" aria-label="Réserver ou commander">
+    <a class="porte porte-reserver" asp-controller="Reservations" asp-action="Create">
+        <span class="arche" aria-hidden="true">
+            <img src="~/img/accueil/reserver.webp" width="900" height="1200" alt="" loading="lazy" />
+            <span class="vantail gauche"></span><span class="vantail droite"></span>
+        </span>
+        <span class="porte-texte">
+            <strong>Prenez place</strong>
+            <span>Choisissez le jour, l'heure et votre table. @places</span>
+            <span class="porte-action">Réserver une table <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+        </span>
+    </a>
+    <a class="porte porte-commander" asp-controller="Commandes" asp-action="Create">
+        <span class="arche" aria-hidden="true">
+            <img src="~/img/accueil/commander.webp" width="900" height="1200" alt="" loading="lazy" />
+            <span class="vantail gauche"></span><span class="vantail droite"></span>
+        </span>
+        <span class="porte-texte">
+            <strong>Ou emportez tout</strong>
+            <span>Composez votre commande plat par plat et suivez sa préparation, à emporter ou à table.</span>
+            <span class="porte-action">Commander <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+        </span>
+    </a>
+</section>
 
 <section class="container compte-invite" aria-labelledby="titre-compte">
     <div>
         <h2 id="titre-compte">Première visite ?</h2>
-        <p>Créez votre compte client pour réserver, commander et retrouver votre historique.</p>
+        <p>Il vous suffit d'un compte client pour réserver, commander et retrouver votre historique.</p>
     </div>
     <div class="page-actions">
         <a class="btn btn-contour" asp-controller="Account" asp-action="Register">Créer un compte</a>
