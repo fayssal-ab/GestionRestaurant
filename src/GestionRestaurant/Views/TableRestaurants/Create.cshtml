@@ -1,44 +1,23 @@
-@model GestionRestaurant.Models.TableRestaurant
-
+@model TableRestaurant
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Ajouter une table";
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/reservations.css" asp-append-version="true" /> }
 
-<h1>Create</h1>
+<a class="retour" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i>Tables</a>
+<div class="page-tete">
+    <div><h1>Ajouter une table</h1></div>
+</div>
 
-<h4>TableRestaurant</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            <div class="form-group">
-                <label asp-for="NumeroTable" class="control-label"></label>
-                <input asp-for="NumeroTable" class="form-control" />
-                <span asp-validation-for="NumeroTable" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Capacite" class="control-label"></label>
-                <input asp-for="Capacite" class="form-control" />
-                <span asp-validation-for="Capacite" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="EstActive" class="control-label"></label>
-                <input asp-for="EstActive" class="form-check-input" />
-                <span asp-validation-for="EstActive" class="text-danger"></span>
-            </div>
-
-        
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+<form asp-action="Create" method="post" class="bloc bloc-etroit">
+    <partial name="_Formulaire" />
+    <div class="form-actions">
+        <button type="submit" class="btn btn-resto">Ajouter la table</button>
+        <a asp-action="Index" class="btn btn-discret">Abandonner</a>
     </div>
-</div>
+</form>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/reservations-form.js" asp-append-version="true"></script>
+}

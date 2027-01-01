@@ -1,46 +1,21 @@
-@model GestionRestaurant.Models.Reservation
-
+@model Reservation
 @{
-    ViewData["Title"] = "Supprimer une réservation";
+    ViewData["Title"] = "Supprimer la réservation";
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/reservations.css" asp-append-version="true" /> }
 
-<h1>Supprimer une réservation</h1>
+<a class="retour" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i>Réservations</a>
+<div class="page-tete">
+    <div>
+        <h1>Supprimer cette réservation ?</h1>
+        <p>Elle disparaîtra définitivement, y compris pour le client.</p>
+    </div>
+</div>
 
-<h3>Êtes-vous sûr de vouloir supprimer cette réservation ?</h3>
-
-<div class="card p-4 mt-3">
-    <dl class="row">
-        <dt class="col-sm-3">Date</dt>
-        <dd class="col-sm-9">@Model.DateHeure.ToString("dd/MM/yyyy")</dd>
-
-        <dt class="col-sm-3">Heure de début</dt>
-        <dd class="col-sm-9">@Model.HeureDebut.ToString(@"hh\:mm")</dd>
-
-        <dt class="col-sm-3">Heure de fin</dt>
-        <dd class="col-sm-9">@Model.HeureFin.ToString(@"hh\:mm")</dd>
-
-        <dt class="col-sm-3">Nombre de personnes</dt>
-        <dd class="col-sm-9">@Model.NombrePersonnes</dd>
-
-        <dt class="col-sm-3">Statut</dt>
-        <dd class="col-sm-9">@Model.Statut</dd>
-
-        <dt class="col-sm-3">Client</dt>
-        <dd class="col-sm-9">@Model.Client?.NomComplet</dd>
-
-        <dt class="col-sm-3">Numéro de table</dt>
-        <dd class="col-sm-9">@Model.TableRestaurant?.NumeroTable</dd>
-    </dl>
-
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="IdReservation" />
-
-        <button type="submit" class="btn btn-danger">
-            Confirmer la suppression
-        </button>
-
-        <a asp-action="Index" class="btn btn-secondary">
-            Retour à la liste
-        </a>
+<div class="bloc bloc-etroit">
+    <partial name="_Fiche" />
+    <form asp-action="Delete" asp-route-id="@Model.IdReservation" method="post" class="form-actions">
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+        <a asp-action="Index" class="btn btn-contour">Conserver</a>
     </form>
 </div>

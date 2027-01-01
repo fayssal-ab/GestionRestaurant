@@ -1,0 +1,47 @@
+@* Réservations groupées par jour, pour le serveur *@
+@model IEnumerable<IGrouping<DateTime, Reservation>>
+@{
+    string Jour(DateTime d)
+    {
+        string nom = d == DateTime.Today ? "Aujourd'hui, " : d == DateTime.Today.AddDays(1) ? "Demain, " : "";
+        return nom + d.ToString(d.Year == DateTime.Today.Year ? "dddd d MMMM" : "dddd d MMMM yyyy");
+    }
+}
+<div class="bloc-table">
+    <table class="table-liste liste-reservations">
+        <thead>
+            <tr>
+                <th scope="col">Horaire</th>
+                <th scope="col">Client</th>
+                <th scope="col">Personnes</th>
+                <th scope="col">Table</th>
+                <th scope="col">Statut</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+        </thead>
+        @foreach (var groupe in Model)
+        {
+            <tbody>
+                <tr class="ligne-jour"><th colspan="6" scope="rowgroup">@Jour(groupe.Key)</th></tr>
+                @foreach (var r in groupe.OrderBy(r => r.HeureDebut))
+                {
+                    string resume = $"de {r.Client?.NomComplet} à {r.HeureDebut:hh\\:mm}";
+                    <tr class="@(r.Statut == StatutReservation.Annulee ? "annulee" : null)">
+                        <td class="cellule-titre nombre">@r.HeureDebut.ToString(@"hh\:mm") à @r.HeureFin.ToString(@"hh\:mm")</td>
+                        <td data-label="Client">@(r.Client?.NomComplet ?? "Non renseigné")</td>
+                        <td data-label="Personnes">@r.NombrePersonnes</td>
+                        <td data-label="Table">@(r.TableRestaurant == null ? "Non renseignée" : $"Table {r.TableRestaurant.NumeroTable} ({r.TableRestaurant.Capacite} places)")</td>
+                        <td data-label="Statut"><partial name="_Statut" model="r.Statut" /></td>
+                        <td class="cellule-actions">
+                            <div class="actions">
+                                <a asp-action="Details" asp-route-id="@r.IdReservation" class="btn btn-sm btn-discret" aria-label="Détails de la réservation @resume">Détails</a>
+                                <a asp-action="Edit" asp-route-id="@r.IdReservation" class="btn btn-sm btn-contour" aria-label="Modifier la réservation @resume">Modifier</a>
+                                <a asp-action="Delete" asp-route-id="@r.IdReservation" class="btn-icone" aria-label="Supprimer la réservation @resume" title="Supprimer"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        }
+    </table>
+</div>
