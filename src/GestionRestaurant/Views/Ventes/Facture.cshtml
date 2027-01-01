@@ -1,29 +1,34 @@
 @using GestionRestaurant.Services
-@model GestionRestaurant.Models.Vente
+@model Vente
 @{
     var facture = Model.Facture!;
     var commande = Model.Commande!;
+    bool gerant = User.IsInRole("Gerant");
     ViewData["Title"] = $"Facture n° {facture.IdFacture}";
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/ventes.css" asp-append-version="true" /> }
 
-<partial name="_Messages" />
+<div class="page-facture">
+    <div class="facture-outils">
+        <a asp-action="@(gerant ? "Index" : "AEncaisser")" class="retour"><i class="bi bi-arrow-left" aria-hidden="true"></i>@(gerant ? "Ventes" : "Commandes à encaisser")</a>
+        <button type="button" class="btn btn-resto" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i>Imprimer</button>
+    </div>
 
-<div class="card shadow-sm col-lg-8 mx-auto">
-    <div class="card-body p-4">
-        <div class="d-flex justify-content-between mb-4">
+    <article class="bloc facture">
+        <header class="facture-tete">
             <div>
-                <h2 class="mb-0">Le Restaurant</h2>
-                <div class="text-muted">Facture n° @facture.IdFacture</div>
+                <p class="marque">Le Restaurant</p>
+                <h1 class="h2">Facture n° @facture.IdFacture</h1>
             </div>
-            <div class="text-end">
-                <div>@facture.DateFacture.ToString("dd/MM/yyyy HH:mm")</div>
-                <div>Commande #@commande.IdCommande</div>
-                <div>@CommandeService.LibelleMode(commande.ModeCommande) @(commande.TableRestaurant != null ? $"(table {commande.TableRestaurant.NumeroTable})" : "")</div>
-            </div>
-        </div>
+            <p>
+                @facture.DateFacture.ToString("dd/MM/yyyy HH:mm")<br />
+                Commande #@commande.IdCommande<br />
+                @CommandeService.LibelleMode(commande.ModeCommande)@(commande.TableRestaurant != null ? $", table {commande.TableRestaurant.NumeroTable}" : "")
+            </p>
+        </header>
 
         <p>
-            Client : <strong>@commande.Client?.NomComplet</strong>
+            Client : <strong>@(commande.Client?.NomComplet ?? "Inconnu")</strong>
             @if (commande.Serveur != null)
             {
                 <br /><span>Serveur : @commande.Serveur.NomComplet</span>
@@ -32,23 +37,18 @@
 
         <partial name="_Lignes" model="commande" />
 
-        <dl class="row justify-content-end text-end mb-0">
+        <dl class="facture-totaux">
             @if (facture.Remise > 0)
             {
-                <dt class="col-8">Remise (@facture.Remise.ToString("0.##") %)</dt>
-                <dd class="col-4">-@((Model.MontantTotal - facture.MontantTTC).ToString("0.00")) DH</dd>
+                <dt>Remise (@facture.Remise.ToString("0.##") %)</dt>
+                <dd class="prix">-@((Model.MontantTotal - facture.MontantTTC).ToString("0.00")) DH</dd>
             }
-            <dt class="col-8">Montant HT</dt>
-            <dd class="col-4">@facture.MontantHT.ToString("0.00") DH</dd>
-            <dt class="col-8">TVA (@((VenteService.TauxTva * 100).ToString("0")) %)</dt>
-            <dd class="col-4">@((facture.MontantTTC - facture.MontantHT).ToString("0.00")) DH</dd>
-            <dt class="col-8 fs-5">Total à payer TTC</dt>
-            <dd class="col-4 fs-5 fw-bold">@facture.MontantTTC.ToString("0.00") DH</dd>
+            <dt>Montant HT</dt>
+            <dd class="prix">@facture.MontantHT.ToString("0.00") DH</dd>
+            <dt>TVA (@((VenteService.TauxTva * 100).ToString("0")) %)</dt>
+            <dd class="prix">@((facture.MontantTTC - facture.MontantHT).ToString("0.00")) DH</dd>
+            <dt class="a-payer">Total à payer TTC</dt>
+            <dd class="prix a-payer">@facture.MontantTTC.ToString("0.00") DH</dd>
         </dl>
-    </div>
-</div>
-
-<div class="text-center mt-3 d-print-none">
-    <button type="button" class="btn btn-resto" onclick="window.print()">Imprimer</button>
-    <a asp-action="@(User.IsInRole("Gerant") ? "Index" : "AEncaisser")" class="btn btn-link">Retour</a>
+    </article>
 </div>

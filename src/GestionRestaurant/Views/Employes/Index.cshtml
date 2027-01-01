@@ -1,71 +1,104 @@
-@using GestionRestaurant.Services
-@model List<GestionRestaurant.Models.Employe>
+@using System.Security.Claims
+@model List<Employe>
 @{
     ViewData["Title"] = "Employés";
+    string? recherche = ViewBag.Recherche;
+    bool filtre = !string.IsNullOrWhiteSpace(recherche);
+    var idConnecte = User.FindFirstValue(ClaimTypes.NameIdentifier);
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/comptes.css" asp-append-version="true" /> }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Employés</h2>
-    <a asp-action="Create" class="btn btn-resto">+ Nouvel employé</a>
+<div class="page-tete">
+    <div>
+        <h1>Employés</h1>
+        <p>Les fiches du personnel et leurs comptes de connexion.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Create" class="btn btn-resto"><i class="bi bi-plus-lg" aria-hidden="true"></i>Ajouter un employé</a>
+    </div>
 </div>
 
-<partial name="_Messages" />
-
-<form asp-action="Index" method="get" class="row g-2 mb-3">
-    <div class="col-md-5">
-        <input type="text" name="recherche" value="@ViewBag.Recherche" class="form-control" placeholder="Rechercher par nom ou email" />
-    </div>
-    <div class="col-auto">
-        <button type="submit" class="btn btn-outline-secondary">Rechercher</button>
-    </div>
-</form>
-
-@if (Model.Count == 0)
+@if (Model.Count > 0 || filtre)
 {
-    <p class="text-muted">Aucun employé trouvé.</p>
+    <form asp-action="Index" method="get" class="recherche" role="search">
+        <label for="recherche" class="visually-hidden">Rechercher un employé par nom, prénom ou email</label>
+        <input type="search" id="recherche" name="recherche" value="@recherche" class="form-control" placeholder="Nom, prénom ou email" autocomplete="off" />
+        <button type="submit" class="btn btn-contour">Rechercher</button>
+    </form>
+
+    <div class="resultat">
+        <span>
+            @Model.Count @(filtre ? "résultat" : "employé")@(Model.Count > 1 ? "s" : "") @(filtre ? $"pour « {recherche} »" : "")
+        </span>
+        @if (filtre)
+        {
+            <a href="@Url.Action("Index")">Effacer la recherche</a>
+        }
+    </div>
+}
+
+@if (Model.Count == 0 && filtre)
+{
+    <partial name="_EtatVide" model='new EtatVide("bi-search", "Aucun employé trouvé", "Vérifiez l’orthographe, ou cherchez seulement le nom, le prénom ou une partie de l’email.")' />
+}
+else if (Model.Count == 0)
+{
+    <partial name="_EtatVide" model='new EtatVide("bi-people", "Aucun employé", "Ajoutez un premier employé pour lui donner accès à l’application.", Url.Action("Create"), "Ajouter un employé")' />
 }
 else
 {
-    <table class="table table-hover align-middle bg-white shadow-sm">
-        <thead class="table-light">
-            <tr>
-                <th>Nom</th>
-                <th>Email</th>
-                <th>Compte</th>
-                <th>Type</th>
-                <th>Rôle</th>
-                <th>Embauché le</th>
-                <th class="text-end">Salaire</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var e in Model)
-            {
+    <div class="bloc-table">
+        <table class="table-liste">
+            <thead>
                 <tr>
-                    <td>@e.NomComplet</td>
-                    <td>@e.Email</td>
-                    <td>
-                        @if (e.EmailConfirme)
-                        {
-                            <span class="badge bg-success">Activé</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-warning text-dark">En attente</span>
-                        }
-                    </td>
-                    <td><span class="badge bg-secondary">@AuthService.TypeDe(e)</span></td>
-                    <td>@e.Role?.Nom</td>
-                    <td>@e.DateEmbauche.ToString("dd/MM/yyyy")</td>
-                    <td class="text-end">@e.Salaire.ToString("0.00") DH</td>
-                    <td class="text-end text-nowrap">
-                        <a asp-action="Details" asp-route-id="@e.IdUtilisateur" class="btn btn-sm btn-outline-secondary">Voir</a>
-                        <a asp-action="Edit" asp-route-id="@e.IdUtilisateur" class="btn btn-sm btn-outline-primary">Modifier</a>
-                        <a asp-action="Delete" asp-route-id="@e.IdUtilisateur" class="btn btn-sm btn-outline-danger">Supprimer</a>
-                    </td>
+                    <th scope="col">Employé</th>
+                    <th scope="col">Compte</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Rôle</th>
+                    <th scope="col">Embauché le</th>
+                    <th scope="col" class="text-end">Salaire</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td class="cellule-titre">
+                            <div class="personne">
+                                <a asp-action="Details" asp-route-id="@e.IdUtilisateur">@e.NomComplet</a>
+                                <small>@e.Email</small>
+                            </div>
+                        </td>
+                        <td data-label="Compte">
+                            @if (e.EmailConfirme)
+                            {
+                                <span class="statut statut-vert"><i class="bi bi-check-lg" aria-hidden="true"></i>Activé</span>
+                            }
+                            else
+                            {
+                                <span class="statut statut-ambre"><i class="bi bi-envelope" aria-hidden="true"></i>En attente</span>
+                            }
+                        </td>
+                        <td data-label="Type">@(e is Gerant ? "Gérant" : "Serveur")</td>
+                        <td data-label="Rôle">@e.Role?.Nom</td>
+                        <td data-label="Embauché le" class="nombre date">@e.DateEmbauche.ToString("dd/MM/yyyy")</td>
+                        <td data-label="Salaire" class="text-end"><span class="prix">@e.Salaire.ToString("N2") DH</span></td>
+                        <td class="cellule-actions">
+                            <div class="actions">
+                                <a asp-action="Edit" asp-route-id="@e.IdUtilisateur" class="btn btn-discret btn-sm action-ligne" title="Modifier" aria-label="Modifier @e.NomComplet">
+                                    <i class="bi bi-pencil" aria-hidden="true"></i><span>Modifier</span>
+                                </a>
+                                @* Le gérant connecté ne peut pas supprimer son propre compte *@
+                                @if (e.IdUtilisateur.ToString() != idConnecte)
+                                {
+                                    <partial name="_Supprimer" model="e" view-data='new ViewDataDictionary(ViewData) { ["Classe"] = "btn-discret btn-sm action-ligne supprimer" }' />
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }

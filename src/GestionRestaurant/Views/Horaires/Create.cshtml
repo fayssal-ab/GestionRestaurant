@@ -1,20 +1,25 @@
-@model GestionRestaurant.Models.Horaire
+@model Horaire
 @{
     ViewData["Title"] = "Nouvel horaire";
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/comptes.css" asp-append-version="true" /> }
 
-<h2 class="mb-4">Nouvel horaire</h2>
-
-<div class="card shadow-sm col-lg-8">
-    <div class="card-body">
-        <form asp-action="Create" method="post">
-            <partial name="_Formulaire" model="Model" />
-            <button type="submit" class="btn btn-resto">Enregistrer</button>
-            <a asp-action="Index" class="btn btn-link">Annuler</a>
-        </form>
+<div class="bloc-etroit">
+    <a asp-action="Index" class="retour"><i class="bi bi-arrow-left" aria-hidden="true"></i>Horaires</a>
+    <div class="page-tete">
+        <div>
+            <h1>Nouvel horaire</h1>
+            <p>Un créneau de travail qui revient chaque semaine.</p>
+        </div>
     </div>
+
+    <form asp-action="Create" method="post" class="bloc">
+        <partial name="_Formulaire" model="Model" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-resto">Ajouter l'horaire</button>
+            <a asp-action="Index" class="btn btn-discret">Annuler</a>
+        </div>
+    </form>
 </div>
 
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

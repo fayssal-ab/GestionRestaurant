@@ -1,0 +1,74 @@
+@{
+    int enCours = ViewBag.CommandesEnCours ?? 0;
+    var tables = (List<TableRestaurant>)ViewBag.Tables;
+    int places = tables.Sum(t => t.Capacite);
+    string textePlaces = places > 1 ? $"{places} places" : $"{places} place";
+    var texteTables = tables.Count switch
+    {
+        0 => "Aucune table active",
+        1 => $"1 table active, {textePlaces}",
+        _ => $"{tables.Count} tables actives, {textePlaces} au total"
+    };
+}
+
+<div class="page-tete">
+    <div>
+        <h1>Gestion du restaurant</h1>
+        <p>Nous sommes le @DateTime.Today.ToString("dddd d MMMM yyyy").</p>
+    </div>
+</div>
+
+<div class="gerant">
+    <section class="bloc gerant-commandes" aria-labelledby="titre-commandes">
+        <h2 class="h3" id="titre-commandes">Commandes en cours</h2>
+        @if (enCours == 0)
+        {
+            <p class="vide-discret">Aucune commande à suivre pour le moment. Les commandes servies ou annulées restent dans la liste.</p>
+        }
+        else
+        {
+            <p class="compte nombre">@enCours</p>
+            <p class="vide-discret">De l'attente de validation jusqu'au service, sur place et à emporter.</p>
+        }
+        <div class="page-actions">
+            <a class="btn btn-resto" asp-controller="Commandes" asp-action="Index">Suivre les commandes</a>
+            <a class="btn btn-contour" asp-controller="Commandes" asp-action="Create">Nouvelle commande</a>
+        </div>
+    </section>
+
+    <nav class="bloc acces" aria-label="Gestion de la salle et de l'équipe">
+        <a asp-controller="TableRestaurants" asp-action="Index">
+            <i class="bi bi-grid" aria-hidden="true"></i>
+            <span><strong>Tables</strong><small>@texteTables</small></span>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+        <a asp-controller="Employes" asp-action="Index">
+            <i class="bi bi-people" aria-hidden="true"></i>
+            <span><strong>Employés</strong><small>Coordonnées, poste et salaire de l'équipe</small></span>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+        <a asp-controller="Roles" asp-action="Index">
+            <i class="bi bi-person-badge" aria-hidden="true"></i>
+            <span><strong>Rôles</strong><small>Postes que vous attribuez aux employés</small></span>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+    </nav>
+
+    <nav class="bloc acces acces-large" aria-label="Ventes et planning">
+        <a asp-controller="Ventes" asp-action="Index">
+            <i class="bi bi-cash-coin" aria-hidden="true"></i>
+            <span><strong>Ventes</strong><small>Montants encaissés et factures</small></span>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+        <a asp-controller="Horaires" asp-action="Index">
+            <i class="bi bi-clock" aria-hidden="true"></i>
+            <span><strong>Horaires</strong><small>Semaine de travail de l'équipe</small></span>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+        <a asp-controller="Taches" asp-action="Index">
+            <i class="bi bi-list-check" aria-hidden="true"></i>
+            <span><strong>Tâches</strong><small>Travail confié et avancement</small></span>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+    </nav>
+</div>

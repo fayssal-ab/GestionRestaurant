@@ -1,17 +1,17 @@
-@model GestionRestaurant.Models.Horaire
+@model Horaire
 @{
     ViewData["Title"] = "Supprimer l'horaire";
 }
 
-<h2 class="mb-3">Supprimer l'horaire</h2>
-
-<div class="alert alert-warning">
-    Voulez-vous vraiment supprimer l'horaire de <strong>@Model.Employe?.NomComplet</strong>,
-    @Model.Jour de @Model.HeureDebut.ToString(@"hh\:mm") à @Model.HeureFin.ToString(@"hh\:mm") ?
+<div class="bloc-etroit">
+    <a asp-action="Index" class="retour"><i class="bi bi-arrow-left" aria-hidden="true"></i>Horaires</a>
+    <div class="page-tete">
+        <div><h1>Supprimer cet horaire ?</h1></div>
+    </div>
+    <p>@Model.Employe?.NomComplet, @Model.Jour.ToString().ToLower() de @Model.HeureDebut.ToString(@"hh\:mm") à @Model.HeureFin.ToString(@"hh\:mm"). L'horaire sera supprimé définitivement.</p>
+    <form asp-action="Delete" method="post" class="form-actions">
+        <input type="hidden" name="id" value="@Model.IdHoraire" />
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+        <a asp-action="Index" class="btn btn-discret">Annuler</a>
+    </form>
 </div>
-
-<form asp-action="Delete" method="post">
-    <input type="hidden" name="id" value="@Model.IdHoraire" />
-    <button type="submit" class="btn btn-danger">Oui, supprimer</button>
-    <a asp-action="Index" class="btn btn-link">Annuler</a>
-</form>

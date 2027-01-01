@@ -1,49 +1,61 @@
-@model IEnumerable<GestionRestaurant.Models.TableRestaurant>
-
+@model IEnumerable<TableRestaurant>
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Tables";
+    var tables = Model.OrderBy(t => t.NumeroTable).ToList();
+    var actives = tables.Where(t => t.EstActive).ToList();
+    int places = actives.Sum(t => t.Capacite);
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/reservations.css" asp-append-version="true" /> }
 
-<h1>Index</h1>
+<div class="page-tete">
+    <div>
+        <h1>Tables</h1>
+        @if (tables.Count > 0)
+        {
+            <p>@actives.Count @(actives.Count > 1 ? "tables actives" : "table active") sur @tables.Count, soit @places @(places > 1 ? "places" : "place").</p>
+        }
+    </div>
+    @if (tables.Count > 0)
+    {
+        <div class="page-actions">
+            <a asp-action="Create" class="btn btn-resto"><i class="bi bi-plus-lg" aria-hidden="true"></i>Ajouter une table</a>
+        </div>
+    }
+</div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.NumeroTable)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Capacite)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.EstActive)
-            </th>
-         
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.NumeroTable)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Capacite)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.EstActive)
-            </td>
-           
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.IdTable">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.IdTable">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.IdTable">Delete</a>
-            </td>
-        </tr>
+@if (tables.Count == 0)
+{
+    <partial name="_EtatVide" model='new EtatVide("bi-grid", "Aucune table", "Ajoutez les tables de la salle pour que les clients puissent réserver.", Url.Action("Create"), "Ajouter une table")' />
 }
-    </tbody>
-</table>
+else
+{
+    <div class="bloc-table">
+        <table class="table-liste">
+            <thead>
+                <tr>
+                    <th scope="col">Table</th>
+                    <th scope="col">Places</th>
+                    <th scope="col">État</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in tables)
+                {
+                    <tr class="@(t.EstActive ? null : "inactive")">
+                        <td class="cellule-titre">Table @t.NumeroTable</td>
+                        <td data-label="Places">@t.Capacite</td>
+                        <td data-label="État"><partial name="_Etat" model="t.EstActive" /></td>
+                        <td class="cellule-actions">
+                            <div class="actions">
+                                <a asp-action="Details" asp-route-id="@t.IdTable" class="btn btn-sm btn-discret" aria-label="Détails de la table @t.NumeroTable">Détails</a>
+                                <a asp-action="Edit" asp-route-id="@t.IdTable" class="btn btn-sm btn-contour" aria-label="Modifier la table @t.NumeroTable">Modifier</a>
+                                <a asp-action="Delete" asp-route-id="@t.IdTable" class="btn-icone" aria-label="Supprimer la table @t.NumeroTable" title="Supprimer"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

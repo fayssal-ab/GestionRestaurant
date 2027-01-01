@@ -1,34 +1,75 @@
-@model List<GestionRestaurant.Models.Role>
+@model List<Role>
 @{
     ViewData["Title"] = "Rôles";
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/comptes.css" asp-append-version="true" /> }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Rôles</h2>
-    <a asp-action="Create" class="btn btn-resto">+ Nouveau rôle</a>
+<div class="page-tete">
+    <div>
+        <h1>Rôles</h1>
+        <p>Les postes occupés par les employés. Un rôle utilisé ne peut pas être supprimé.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Create" class="btn btn-resto"><i class="bi bi-plus-lg" aria-hidden="true"></i>Ajouter un rôle</a>
+    </div>
 </div>
 
-<table class="table table-hover align-middle bg-white shadow-sm">
-    <thead class="table-light">
-        <tr>
-            <th>Nom</th>
-            <th>Description</th>
-            <th class="text-center">Employés</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var r in Model)
-        {
-            <tr>
-                <td class="fw-semibold">@r.Nom</td>
-                <td>@r.Description</td>
-                <td class="text-center">@r.Employes.Count</td>
-                <td class="text-end text-nowrap">
-                    <a asp-action="Edit" asp-route-id="@r.IdRole" class="btn btn-sm btn-outline-primary">Modifier</a>
-                    <a asp-action="Delete" asp-route-id="@r.IdRole" class="btn btn-sm btn-outline-danger">Supprimer</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+@if (Model.Count == 0)
+{
+    <partial name="_EtatVide" model='new EtatVide("bi-person-badge", "Aucun rôle", "Créez un rôle : il en faut un pour ajouter un employé.", Url.Action("Create"), "Ajouter un rôle")' />
+}
+else
+{
+    <div class="bloc-table">
+        <table class="table-liste">
+            <thead>
+                <tr>
+                    <th scope="col">Rôle</th>
+                    <th scope="col">Description</th>
+                    <th scope="col" class="text-end">Employés</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="cellule-titre">@r.Nom</td>
+                        @if (string.IsNullOrWhiteSpace(r.Description))
+                        {
+                            <td class="texte-long text-muted">Sans description</td>
+                        }
+                        else
+                        {
+                            <td class="texte-long">@r.Description</td>
+                        }
+                        <td data-label="Employés" class="text-end">@r.Employes.Count</td>
+                        <td class="cellule-actions">
+                            <div class="actions">
+                                <a asp-action="Edit" asp-route-id="@r.IdRole" class="btn btn-discret btn-sm action-ligne" title="Modifier" aria-label="Modifier le rôle @r.Nom">
+                                    <i class="bi bi-pencil" aria-hidden="true"></i><span>Modifier</span>
+                                </a>
+                                @if (r.Employes.Any())
+                                {
+                                    @* Rôle utilisé : la page explique pourquoi et montre qui l'occupe *@
+                                    <a asp-action="Delete" asp-route-id="@r.IdRole" class="btn btn-discret btn-sm action-ligne supprimer" title="Supprimer" aria-label="Supprimer le rôle @r.Nom">
+                                        <i class="bi bi-trash" aria-hidden="true"></i><span>Supprimer</span>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <form asp-action="Delete" asp-route-id="@r.IdRole" method="post"
+                                          data-confirmer="Le rôle sera supprimé définitivement. Aucun employé ne l'utilise." data-confirmer-titre="Supprimer le rôle @r.Nom ?" data-confirmer-action="Supprimer">
+                                        <button type="submit" class="btn btn-discret btn-sm action-ligne supprimer" title="Supprimer" aria-label="Supprimer le rôle @r.Nom">
+                                            <i class="bi bi-trash" aria-hidden="true"></i><span>Supprimer</span>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

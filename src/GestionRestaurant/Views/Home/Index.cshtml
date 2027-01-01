@@ -1,411 +1,45 @@
-@using GestionRestaurant.Models
-@using GestionRestaurant.Services
-
+@* Un accueil différent pour chaque rôle *@
 @{
     ViewData["Title"] = "Accueil";
+    var vue = User.IsInRole("Gerant") ? "_AccueilGerant"
+        : User.IsInRole("Serveur") ? "_AccueilServeur"
+        : User.IsInRole("Client") ? "_AccueilClient"
+        : "_AccueilVisiteur";
+    bool visiteur = vue == "_AccueilVisiteur";
+    bool client = vue == "_AccueilClient";
+    ViewData["Large"] = visiteur || client;
 }
-
-<div class="p-4 mb-4 bg-light rounded-3 hero">
-    <h1 class="display-5 fw-bold">Bienvenue au restaurant</h1>
-
-    @if (User.Identity?.IsAuthenticated == true)
+@section Styles {
+    @if (visiteur)
     {
-        <p class="lead mb-0">
-            Bonjour @User.Identity.Name.
-        </p>
+        <link rel="stylesheet" href="~/css/pages/visiteur.css" asp-append-version="true" />
+        @* Les scènes animées ne s'activent que si l'écran est assez haut et si le visiteur accepte le mouvement *@
+        <script>
+            if (matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 540px)").matches)
+                document.documentElement.classList.add("anime");
+        </script>
+    }
+    else if (client)
+    {
+        <script>
+            if (matchMedia("(prefers-reduced-motion: no-preference)").matches) document.documentElement.classList.add("anime");
+        </script>
     }
     else
     {
-        <p class="lead">
-            Connectez-vous pour réserver une table ou passer une commande.
-        </p>
-
-        <a class="btn btn-resto btn-lg"
-           asp-controller="Account" asp-action="Register">
-            Créer un compte
-        </a>
-
-        <a class="btn btn-outline-secondary btn-lg"
-           asp-controller="Account" asp-action="Login">
-            Se connecter
-        </a>
+        <link rel="stylesheet" href="~/css/pages/accueil.css" asp-append-version="true" />
     }
-</div>
-
-@* ESPACE GERANT *@
-@if (User.IsInRole("Gerant"))
-{
-    <h4 class="mb-3">Espace gérant</h4>
-
-    <div class="row g-3">
-
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title">Employés</h5>
-                    <p class="card-text">
-                        Ajouter, modifier ou supprimer les employés.
-                    </p>
-                    <a asp-controller="Employes" asp-action="Index"
-                       class="btn btn-resto">
-                        Gérer les employés
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title">Rôles</h5>
-                    <p class="card-text">
-                        Gérer les rôles du personnel.
-                    </p>
-                    <a asp-controller="Roles" asp-action="Index"
-                       class="btn btn-resto">
-                        Gérer les rôles
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title">Tables</h5>
-                    <p class="card-text">
-                        Consulter et gérer les tables du restaurant.
-                    </p>
-                    <a asp-controller="TableRestaurants" asp-action="Index"
-                       class="btn btn-resto">
-                        Gérer les tables
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title">Commandes</h5>
-                    <p class="card-text">
-                        Suivre les commandes sur place et à emporter (@(ViewBag.CommandesEnCours ?? 0) en cours).
-                    </p>
-                    <a asp-controller="Commandes" asp-action="Index"
-                       class="btn btn-resto">
-                        Gérer les commandes
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title">Ventes</h5>
-                    <p class="card-text">
-                        Consulter les ventes et les factures.
-                    </p>
-                    <a asp-controller="Ventes" asp-action="Index"
-                       class="btn btn-resto">
-                        Voir les ventes
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title">Horaires</h5>
-                    <p class="card-text">
-                        Organiser les horaires du personnel.
-                    </p>
-                    <a asp-controller="Horaires" asp-action="Index"
-                       class="btn btn-resto">
-                        Gérer les horaires
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title">Tâches</h5>
-                    <p class="card-text">
-                        Donner des tâches aux employés et suivre leur avancement.
-                    </p>
-                    <a asp-controller="Taches" asp-action="Index"
-                       class="btn btn-resto">
-                        Gérer les tâches
-                    </a>
-                </div>
-            </div>
-        </div>
-
-    </div>
 }
-
-@* ESPACE SERVEUR *@
-else if (User.IsInRole("Serveur"))
-{
-    <h4 class="mb-3">Espace serveur</h4>
-
-    @* Statistiques *@
-    <div class="row g-3 mb-4">
-
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h6 class="text-muted">Total des réservations</h6>
-                    <h2 class="fw-bold">@ViewBag.NombreReservations</h2>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h6 class="text-muted">Réservations aujourd'hui</h6>
-                    <h2 class="fw-bold">@ViewBag.ReservationsAujourdHui</h2>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h6 class="text-muted">Tables disponibles</h6>
-                    <h2 class="fw-bold">@ViewBag.NombreTables</h2>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <div class="mb-4 d-flex flex-wrap gap-2">
-        <a asp-controller="Reservations" asp-action="Index"
-           class="btn btn-resto">
-            Voir les réservations
-        </a>
-
-        <a asp-controller="Reservations" asp-action="Create"
-           class="btn btn-outline-secondary">
-            Nouvelle réservation
-        </a>
-
-        <a asp-controller="Commandes" asp-action="Index"
-           class="btn btn-resto">
-            Commandes (@(ViewBag.CommandesEnCours ?? 0) en cours)
-        </a>
-
-        <a asp-controller="Commandes" asp-action="Create"
-           class="btn btn-outline-secondary">
-            Prendre une commande
-        </a>
-    </div>
-
-    @* Dernières réservations *@
-    <h5 class="mb-3">Dernières réservations</h5>
-
-    <div class="table-responsive mb-4">
-        <table class="table table-striped table-hover">
-            <thead class="table-dark">
-                <tr>
-                    <th>Date et heure</th>
-                    <th>Client</th>
-                    <th>Personnes</th>
-                    <th>Table</th>
-                    <th>Statut</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @foreach (Reservation reservation in
-                    ViewBag.DernieresReservations)
-                {
-                    <tr>
-                        <td>@reservation.DateHeure.ToString("dd/MM/yyyy HH:mm")</td>
-                        <td>@reservation.Client?.NomComplet</td>
-                        <td>@reservation.NombrePersonnes</td>
-                        <td>@reservation.TableRestaurant?.NumeroTable</td>
-                        <td>@reservation.Statut</td>
-                    </tr>
-                }
-
-                @if (((IEnumerable<Reservation>)ViewBag.DernieresReservations).Any() == false)
-                {
-                    <tr>
-                        <td colspan="5" class="text-center">
-                            Aucune réservation pour le moment.
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-
-    @* Tables actives *@
-    <h5 class="mb-3">Tables du restaurant</h5>
-
-    <div class="row g-3">
-        @foreach (TableRestaurant table in ViewBag.Tables)
-        {
-            <div class="col-md-3 col-sm-6">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body">
-                        <h5>Table @table.NumeroTable</h5>
-                        <p class="mb-0">
-                            Capacité : @table.Capacite personnes
-                        </p>
-                        <span class="badge bg-success">Active</span>
-                    </div>
-                </div>
-            </div>
-        }
-    </div>
-}
-
-@* ESPACE CLIENT *@
-else if (User.IsInRole("Client"))
-{
-    <h4 class="mb-3">Espace client</h4>
-
-    <div class="mb-4 d-flex flex-wrap gap-2">
-        <a asp-controller="Reservations" asp-action="Create"
-           class="btn btn-resto">
-            Réserver une table
-        </a>
-        <a asp-controller="Commandes" asp-action="Create"
-           class="btn btn-resto">
-            Passer une commande
-        </a>
-        <a asp-controller="Commandes" asp-action="MesCommandes"
-           class="btn btn-outline-secondary">
-            Mes commandes
-        </a>
-    </div>
-
-    <h5 class="mb-3">Nos tables disponibles</h5>
-
-    <div class="row g-3 mb-4">
-       
-        @foreach (TableRestaurant table in ViewBag.Tables)
-        {
-            <div class="col-md-3 col-sm-6">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body">
-                        <h5>Table @table.NumeroTable</h5>
-
-                        <p class="mb-2">
-                            Capacité : @table.Capacite personnes
-                        </p>
-
-                        <span class="badge bg-success mb-3">
-                            Active
-                        </span>
-
-                        <a asp-controller="Reservations"
-                           asp-action="Create"
-                           asp-route-tableId="@table.IdTable"
-                           class="btn btn-resto w-100">
-                            Réserver cette table
-                        </a>
-                    </div>
-                </div>
-            </div>
-        }
-
-
-        @if (((IEnumerable<TableRestaurant>)ViewBag.Tables).Any() == false)
-        {
-            <p>Aucune table n'est disponible actuellement.</p>
-        }
-    </div>
-
-    <h5 class="mb-3">Mes réservations</h5>
-
-    <div class="table-responsive">
-        <table class="table table-striped table-hover">
-            <thead class="table-dark">
-                <tr>
-                    <th>Date et heure</th>
-                    <th>Personnes</th>
-                    <th>Table</th>
-                    <th>Statut</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @foreach (Reservation reservation in
-                    (IEnumerable<Reservation>)ViewBag.MesReservations)
-                {
-                    <tr>
-                        <td>@reservation.DateHeure.ToString("dd/MM/yyyy HH:mm")</td>
-                        <td>@reservation.NombrePersonnes</td>
-                        <td>@reservation.TableRestaurant?.NumeroTable</td>
-                        <td>@reservation.Statut</td>
-                    </tr>
-                }
-
-                @if (((IEnumerable<Reservation>)ViewBag.MesReservations).Any() == false)
-                {
-                    <tr>
-                        <td colspan="4" class="text-center">
-                            Vous n'avez pas encore de réservation.
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-
-    <h5 class="mb-3 mt-4">Mes dernières commandes</h5>
-
-    <div class="table-responsive">
-        <table class="table table-striped table-hover">
-            <thead class="table-dark">
-                <tr>
-                    <th>#</th>
-                    <th>Date</th>
-                    <th>Mode</th>
-                    <th>Total</th>
-                    <th>Statut</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (ViewBag.MesCommandes != null)
-                {
-                    foreach (Commande cmd in (IEnumerable<Commande>)ViewBag.MesCommandes)
-                    {
-                        <tr>
-                            <td>
-                                <a asp-controller="Commandes" asp-action="Details" asp-route-id="@cmd.IdCommande">
-                                    #@cmd.IdCommande
-                                </a>
-                            </td>
-                            <td>@cmd.DateCommande.ToString("dd/MM/yyyy HH:mm")</td>
-                            <td>@CommandeService.LibelleMode(cmd.ModeCommande)</td>
-                            <td class="fw-bold">@cmd.Total.ToString("0.00") DH</td>
-                            <td>
-                                <span class="badge @CommandeService.ClasseBadgeStatut(cmd.Statut)">
-                                    @CommandeService.LibelleStatut(cmd.Statut)
-                                </span>
-                            </td>
-                        </tr>
-                    }
-
-                    if (!((IEnumerable<Commande>)ViewBag.MesCommandes).Any())
-                    {
-                        <tr>
-                            <td colspan="5" class="text-center">
-                                Vous n'avez pas encore passé de commande.
-                            </td>
-                        </tr>
-                    }
-                }
-            </tbody>
-        </table>
-    </div>
+<partial name="@vue" />
+@section Scripts {
+    @if (visiteur)
+    {
+        <script src="~/js/lettres.js" asp-append-version="true"></script>
+        <script src="~/js/visiteur.js" asp-append-version="true"></script>
+    }
+    else if (client)
+    {
+        <script src="~/js/lettres.js" asp-append-version="true"></script>
+        <script src="~/js/client.js" asp-append-version="true"></script>
+    }
 }

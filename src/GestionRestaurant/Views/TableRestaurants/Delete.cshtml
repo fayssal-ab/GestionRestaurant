@@ -1,50 +1,25 @@
-@model GestionRestaurant.Models.TableRestaurant
-
+@model TableRestaurant
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = $"Supprimer la table {Model.NumeroTable}";
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/reservations.css" asp-append-version="true" /> }
 
-<h1>Delete</h1>
+<a class="retour" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i>Tables</a>
+<div class="page-tete">
+    <div><h1>Supprimer la table @Model.NumeroTable ?</h1></div>
+</div>
 
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>GestionRestaurant.Models.TableRestaurant</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NumeroTable)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NumeroTable)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Capacite)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Capacite)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.EstActive)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.EstActive)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Reservations)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Reservations)
-        </dd>
-    </dl>
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="IdTable" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
+<div class="bloc bloc-etroit">
+    <p class="avis">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        <span>Une table déjà utilisée par une réservation ou une commande ne peut pas être supprimée. @(Model.EstActive ? "Désactivez-la plutôt : elle ne sera plus proposée à la réservation et l'historique sera conservé." : "Celle-ci est déjà désactivée : vous pouvez la laisser ainsi.")</span>
+    </p>
+    <partial name="_Fiche" />
+    <form asp-action="Delete" asp-route-id="@Model.IdTable" method="post" class="form-actions">
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+        @if (Model.EstActive)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.IdTable" class="btn btn-contour">Désactiver plutôt</a>
+        }
     </form>
 </div>

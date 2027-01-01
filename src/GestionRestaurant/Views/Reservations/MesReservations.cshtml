@@ -1,96 +1,52 @@
-﻿
-@model IEnumerable<GestionRestaurant.Models.Reservation>
-
+@model IEnumerable<Reservation>
 @{
     ViewData["Title"] = "Mes réservations";
-}
-@if (TempData["Succes"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["Succes"]
-    </div>
-}
 
-@if (TempData["Erreur"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["Erreur"]
-    </div>
+    // À venir : non annulées et pas encore terminées, la plus proche en premier
+    bool AVenir(Reservation r) => r.Statut != StatutReservation.Annulee && r.DateHeure.Date.Add(r.HeureFin) >= DateTime.Now;
+    var aVenir = Model.Where(AVenir).OrderBy(r => r.DateHeure.Date).ThenBy(r => r.HeureDebut).ToList();
+    var autres = Model.Where(r => !AVenir(r)).OrderByDescending(r => r.DateHeure.Date).ThenByDescending(r => r.HeureDebut).ToList();
 }
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2>Mes réservations</h2>
-            <p class="text-muted">Consultez et gérez vos réservations.</p>
-        </div>
+@section Styles { <link rel="stylesheet" href="~/css/pages/reservations.css" asp-append-version="true" /> }
 
-        <a asp-action="Create" asp-controller="Reservations"
-           class="btn btn-primary">
-            Nouvelle réservation
-        </a>
+<div class="page-tete">
+    <div>
+        <h1>Mes réservations</h1>
     </div>
-
-    @if (!Model.Any())
+    @if (aVenir.Count > 0)
     {
-        <div class="alert alert-info">
-            Vous n'avez aucune réservation pour le moment.
-        </div>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead>
-                    <tr>
-                        <th>Date et heure</th>
-                        <th>Nombre de personnes</th>
-                        <th>Table</th>
-                        <th>Capacité</th>
-                        <th>Statut</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @foreach (var reservation in Model)
-                    {
-                        <tr>
-                            <td>
-                                @reservation.DateHeure.ToString("dd/MM/yyyy HH:mm")
-                            </td>
-                            <td>@reservation.NombrePersonnes</td>
-                            <td>@reservation.TableRestaurant?.NumeroTable</td>
-                            <td>@reservation.TableRestaurant?.Capacite</td>
-                            <td>
-                                @reservation.Statut
-                            </td>
-                            <td>
-                                <a asp-action="Details"
-                                   asp-route-id="@reservation.IdReservation"
-                                   class="btn btn-sm btn-info">
-                                    Détails
-                                </a>
-
-                                @if (reservation.DateHeure > DateTime.Now
-                                    && reservation.Statut != StatutReservation.Annulee)
-                                {
-                                    <form asp-controller="Reservations"
-                                          asp-action="Annuler"
-                                          asp-route-id="@reservation.IdReservation"
-                                          method="post"
-                                          style="display:inline;"
-                                          onsubmit="return confirm('Voulez-vous vraiment annuler cette réservation ?');">
-
-                                        <button type="submit" class="btn btn-sm btn-danger">
-                                            Annuler
-                                        </button>
-                                    </form>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+        <div class="page-actions">
+            <a asp-action="Create" class="btn btn-resto">Réserver une table</a>
         </div>
     }
 </div>
+
+@if (aVenir.Count > 0)
+{
+    <section aria-labelledby="titre-a-venir">
+        <h2 id="titre-a-venir" class="h3">À venir</h2>
+        <ul class="cartes-reservations">
+            @foreach (var r in aVenir)
+            {
+                <partial name="_CarteClient" model="r" />
+            }
+        </ul>
+    </section>
+}
+else
+{
+    <partial name="_EtatVide" model='new EtatVide("bi-calendar", "Aucune réservation à venir", "Choisissez une date, une heure et une table : le restaurant confirme ensuite votre demande.", Url.Action("Create"), "Réserver une table")' />
+}
+
+@if (autres.Count > 0)
+{
+    <section class="section" aria-labelledby="titre-autres">
+        <h2 id="titre-autres" class="h3">Passées ou annulées</h2>
+        <ul class="cartes-reservations">
+            @foreach (var r in autres)
+            {
+                <partial name="_CarteClient" model="r" />
+            }
+        </ul>
+    </section>
+}

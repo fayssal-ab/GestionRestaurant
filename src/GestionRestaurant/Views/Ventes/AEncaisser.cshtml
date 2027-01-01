@@ -1,39 +1,52 @@
 @using GestionRestaurant.Services
-@model List<GestionRestaurant.Models.Commande>
+@model List<Commande>
 @{
     ViewData["Title"] = "Commandes à encaisser";
 }
 
-<h2 class="mb-3">Commandes à encaisser</h2>
+@if (User.IsInRole("Gerant"))
+{
+    <a asp-action="Index" class="retour"><i class="bi bi-arrow-left" aria-hidden="true"></i>Ventes</a>
+}
+<div class="page-tete">
+    <div>
+        <h1>Commandes à encaisser</h1>
+        <p>Les commandes servies qui attendent le paiement.</p>
+    </div>
+</div>
 
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Aucune commande servie n'attend le paiement.</p>
+    <partial name="_EtatVide" model='new EtatVide("bi-cash-coin", "Rien à encaisser", "Une commande apparaît ici dès qu’elle est servie.")' />
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-hover align-middle bg-white shadow-sm">
-            <thead class="table-light">
+    <div class="bloc-table">
+        <table class="table-liste">
+            <thead>
                 <tr>
-                    <th>Commande</th>
-                    <th>Date</th>
-                    <th>Client</th>
-                    <th>Mode</th>
-                    <th class="text-end">Total</th>
-                    <th></th>
+                    <th scope="col">Commande</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Client</th>
+                    <th scope="col">Mode</th>
+                    <th scope="col" class="text-end">Total</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var c in Model)
                 {
                     <tr>
-                        <td>#@c.IdCommande</td>
-                        <td>@c.DateCommande.ToString("dd/MM/yyyy HH:mm")</td>
-                        <td>@c.Client?.NomComplet</td>
-                        <td>@CommandeService.LibelleMode(c.ModeCommande) @(c.TableRestaurant != null ? $"(table {c.TableRestaurant.NumeroTable})" : "")</td>
-                        <td class="text-end">@c.Total.ToString("0.00") DH</td>
-                        <td class="text-end"><a asp-action="Create" asp-route-commandeId="@c.IdCommande" class="btn btn-sm btn-resto">Encaisser</a></td>
+                        <td class="cellule-titre"><a asp-controller="Commandes" asp-action="Details" asp-route-id="@c.IdCommande">#@c.IdCommande</a></td>
+                        <td data-label="Date" class="nombre">@c.DateCommande.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td data-label="Client">@(c.Client?.NomComplet ?? "Inconnu")</td>
+                        <td data-label="Mode">@CommandeService.LibelleMode(c.ModeCommande)@(c.TableRestaurant != null ? $", table {c.TableRestaurant.NumeroTable}" : "")</td>
+                        <td data-label="Total" class="text-end"><span class="prix">@c.Total.ToString("0.00") DH</span></td>
+                        <td class="cellule-actions">
+                            <div class="actions">
+                                <a asp-action="Create" asp-route-commandeId="@c.IdCommande" class="btn btn-sm btn-contour" aria-label="Encaisser la commande #@c.IdCommande">Encaisser</a>
+                            </div>
+                        </td>
                     </tr>
                 }
             </tbody>

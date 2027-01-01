@@ -1,211 +1,235 @@
+@* Formulaire commun à Create et Edit. Les lignes du récapitulatif sont les champs envoyés (Lignes[i]...) ;
+   commandes-form.js les ajoute, les retire et les renumérote. *@
 @using System.Globalization
-@using GestionRestaurant.Models
 @using GestionRestaurant.Services
-@model GestionRestaurant.ViewModels.CommandeFormViewModel
+@model CommandeFormViewModel
 
 @{
     var plats = ViewBag.Plats as List<Plat> ?? new List<Plat>();
     bool estClient = User.IsInRole("Client");
     bool estEdition = Model.IdCommande.HasValue;
+    bool apresErreur = !ViewData.ModelState.IsValid;
+
+    List<string> Erreurs(string cle) =>
+        ViewData.ModelState.TryGetValue(cle, out var champ) ? champ.Errors.Select(e => e.ErrorMessage).ToList() : new List<string>();
+    List<string> ErreursLigne(int i) =>
+        Erreurs($"Lignes[{i}].PlatId").Concat(Erreurs($"Lignes[{i}].Quantite")).Concat(Erreurs($"Lignes[{i}].Personnalisation")).ToList();
+
+    // Le modèle contient une ligne vide par défaut : elle n'est pas affichée.
+    // On garde l'index d'origine pour retrouver les erreurs du serveur.
+    var lignes = (Model.Lignes ?? new()).Select((l, i) => (Ligne: l, Index: i)).Where(x => x.Ligne.PlatId > 0).ToList();
+
+    // Erreurs qui ne portent pas sur un champ visible
+    var erreursGenerales = Erreurs("");
+    if (estClient) { erreursGenerales.AddRange(Erreurs("ClientId")); }
+
+    // Statuts : au premier affichage, on ne propose que les changements possibles
+    var statuts = Enum.GetValues<StatutCommande>().Where(s => apresErreur || CommandeService.EstTransitionValide(Model.Statut, s)).ToList();
+
+    var ancres = new HashSet<string>();
+    string Dh(double prix) => prix.ToString("0.00", CultureInfo.InvariantCulture);
 }
 
-<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-<div class="row g-3 mb-4">
-    <div class="col-md-6">
-        <label class="form-label fw-semibold">Mode de commande</label>
-        <div class="d-flex gap-3">
-            <div class="form-check border rounded px-3 py-2 flex-fill bg-white">
-                <input class="form-check-input mode-radio"
-                       type="radio"
-                       name="ModeCommande"
-                       id="mode-sur-place"
-                       value="@ModeCommande.SUR_PLACE"
-                       @(Model.ModeCommande == ModeCommande.SUR_PLACE ? "checked" : null) />
-                <label class="form-check-label fw-semibold" for="mode-sur-place">
-                    Sur place
-                </label>
-                <div class="small text-muted">Service à table au restaurant</div>
-            </div>
-            <div class="form-check border rounded px-3 py-2 flex-fill bg-white">
-                <input class="form-check-input mode-radio"
-                       type="radio"
-                       name="ModeCommande"
-                       id="mode-a-emporter"
-                       value="@ModeCommande.A_EMPORTER"
-                       @(Model.ModeCommande == ModeCommande.A_EMPORTER ? "checked" : null) />
-                <label class="form-check-label fw-semibold" for="mode-a-emporter">
-                    À emporter
-                </label>
-                <div class="small text-muted">Retrait au comptoir</div>
-            </div>
-        </div>
-        <span asp-validation-for="ModeCommande" class="text-danger small"></span>
-    </div>
-
-    <div class="col-md-6" id="groupe-table">
-        <label asp-for="TableRestaurantId" class="form-label fw-semibold"></label>
-        <select asp-for="TableRestaurantId" asp-items="ViewBag.TableRestaurantId" class="form-select">
-            <option value="">-- Choisir une table --</option>
-        </select>
-        <span asp-validation-for="TableRestaurantId" class="text-danger small"></span>
-    </div>
-
-    @if (!estClient)
+@{
+    // Une ligne du récapitulatif. Sert aussi de modèle vide pour le script (platId = 0).
+    void AfficherLigne(int i, int platId, Plat? plat, int quantite, string? note, List<string> erreurs)
     {
-        <div class="col-md-6">
-            <label asp-for="ClientId" class="form-label fw-semibold"></label>
-            <select asp-for="ClientId" asp-items="ViewBag.ClientId" class="form-select">
-                <option value="">-- Choisir un client --</option>
-            </select>
-            <span asp-validation-for="ClientId" class="text-danger small"></span>
-        </div>
+        var nom = plat?.Nom ?? "Plat indisponible";
+        bool avecNote = !string.IsNullOrWhiteSpace(note);
+        <li class="recap-ligne" data-prix="@Dh(plat?.Prix ?? 0)" data-nom="@nom">
+            <input type="hidden" class="champ-plat" name="Lignes[@i].PlatId" value="@platId" />
+            <div class="recap-nom">
+                <strong class="ligne-nom">@nom</strong>
+                <span class="prix sous-total"></span>
+            </div>
+            @if (platId > 0 && plat?.Disponibilite != true)
+            {
+                <p class="indisponible"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>@(plat == null ? "Retirez ce plat pour continuer." : "Ce plat n'est plus au menu. Vous pouvez le garder dans cette commande.")</p>
+            }
+            <div class="recap-reglages">
+                <div class="quantite">
+                    <button type="button" class="btn-moins" aria-label="Diminuer"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+                    <input type="number" class="champ-quantite" name="Lignes[@i].Quantite" value="@quantite" min="1" max="100" inputmode="numeric" aria-label="Quantité" />
+                    <button type="button" class="btn-plus" aria-label="Augmenter"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                </div>
+                <button type="button" class="btn-icone btn-retirer" title="Retirer"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+            </div>
+            <label class="recap-note" hidden="@(!avecNote)">
+                <span>Note pour la cuisine</span>
+                <textarea class="form-control champ-note" name="Lignes[@i].Personnalisation" rows="2" maxlength="250" placeholder="Ex. : sans oignon">@note</textarea>
+            </label>
+            <div class="recap-liens">
+                <button type="button" class="btn-noter" hidden="@avecNote">Ajouter une note</button>
+                <button type="button" class="btn-dupliquer">Même plat, autre note</button>
+            </div>
+            @foreach (var erreur in erreurs)
+            {
+                <p class="erreur-champ erreur-ligne">@erreur</p>
+            }
+        </li>
     }
+}
 
-    @if (estEdition && !estClient)
-    {
-        <div class="col-md-6">
-            <label asp-for="Statut" class="form-label fw-semibold"></label>
-            <select asp-for="Statut" class="form-select">
-                @foreach (StatutCommande statut in Enum.GetValues<StatutCommande>())
-                {
-                    <option value="@statut">@CommandeService.LibelleStatut(statut)</option>
-                }
-            </select>
-            <span asp-validation-for="Statut" class="text-danger small"></span>
-        </div>
-    }
-</div>
-
-<div class="card shadow-sm mb-4">
-    <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Plats et personnalisation</h5>
-        <button type="button" id="btn-ajouter-ligne" class="btn btn-sm btn-resto">
-            + Ajouter un plat
-        </button>
-    </div>
-    <div class="card-body p-0">
-        @if (!plats.Any())
+@if (apresErreur)
+{
+    <div class="validation-summary-errors" role="alert">
+        @if (erreursGenerales.Any())
         {
-            <div class="p-3 text-muted">Aucun plat disponible pour le moment.</div>
+            <ul>
+                @foreach (var erreur in erreursGenerales)
+                {
+                    <li>@erreur</li>
+                }
+            </ul>
         }
         else
         {
-            <div class="table-responsive">
-                <table class="table align-middle mb-0" id="table-lignes">
-                    <thead class="table-light">
-                        <tr>
-                            <th style="width: 32%;">Plat</th>
-                            <th style="width: 14%;">Quantité</th>
-                            <th style="width: 30%;">Personnalisation</th>
-                            <th style="width: 10%;" class="text-end">P.U.</th>
-                            <th style="width: 10%;" class="text-end">Sous-total</th>
-                            <th style="width: 4%;"></th>
-                        </tr>
-                    </thead>
-                    <tbody id="corps-lignes">
-                        @for (int i = 0; i < Model.Lignes.Count; i++)
-                        {
-                            var ligne = Model.Lignes[i];
-                            <tr class="ligne-commande">
-                                <td>
-                                    <select name="Lignes[@i].PlatId" class="form-select select-plat">
-                                        <option value="" data-prix="0">-- Choisir un plat --</option>
-                                        @foreach (var plat in plats)
-                                        {
-                                            var prixInvariant = plat.Prix.ToString("0.00", CultureInfo.InvariantCulture);
-                                            if (ligne.PlatId == plat.IdPlat)
-                                            {
-                                                <option value="@plat.IdPlat" data-prix="@prixInvariant" selected="selected">
-                                                    @plat.Nom (@plat.Prix.ToString("0.00") DH)@(plat.Disponibilite ? "" : " [Indisponible]")
-                                                </option>
-                                            }
-                                            else
-                                            {
-                                                <option value="@plat.IdPlat" data-prix="@prixInvariant">
-                                                    @plat.Nom (@plat.Prix.ToString("0.00") DH)@(plat.Disponibilite ? "" : " [Indisponible]")
-                                                </option>
-                                            }
-                                        }
-                                    </select>
-                                    <span data-valmsg-for="Lignes[@i].PlatId" class="text-danger small field-validation-valid" data-valmsg-replace="true"></span>
-                                </td>
-                                <td>
-                                    <input type="number"
-                                           name="Lignes[@i].Quantite"
-                                           value="@ligne.Quantite"
-                                           min="1"
-                                           max="100"
-                                           class="form-control input-quantite" />
-                                    <span data-valmsg-for="Lignes[@i].Quantite" class="text-danger small field-validation-valid" data-valmsg-replace="true"></span>
-                                </td>
-                                <td>
-                                    <input type="text"
-                                           name="Lignes[@i].Personnalisation"
-                                           value="@ligne.Personnalisation"
-                                           maxlength="250"
-                                           placeholder="Ex : sans oignon, sauce à part..."
-                                           class="form-control input-perso" />
-                                </td>
-                                <td class="text-end text-nowrap">
-                                    <span class="prix-unitaire">0.00</span> DH
-                                </td>
-                                <td class="text-end fw-semibold text-nowrap">
-                                    <span class="sous-total">0.00</span> DH
-                                </td>
-                                <td class="text-end">
-                                    <button type="button" class="btn btn-sm btn-outline-danger btn-supprimer-ligne" title="Retirer">
-                                        &times;
-                                    </button>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                    <tfoot>
-                        <tr class="table-light">
-                            <td colspan="4" class="text-end fw-bold fs-5">Total estimé :</td>
-                            <td class="text-end fw-bold fs-5 text-nowrap">
-                                <span id="total-commande">0.00</span> DH
-                            </td>
-                            <td></td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
+            <span>La commande n'est pas enregistrée. Corrigez les points signalés ci-dessous.</span>
         }
     </div>
+}
+<noscript><p class="validation-summary-errors">Activez JavaScript dans votre navigateur pour choisir vos plats.</p></noscript>
+
+<div class="commande">
+    <div class="commande-choix">
+        <section class="bloc commande-infos" aria-label="Informations de la commande">
+            <fieldset class="modes pleine">
+                <legend class="form-label">Mode de commande</legend>
+                <label class="mode">
+                    <input class="form-check-input" type="radio" name="ModeCommande" id="mode-sur-place" value="@ModeCommande.SUR_PLACE" checked="@(Model.ModeCommande == ModeCommande.SUR_PLACE)" />
+                    <span><strong>Sur place</strong><small>À table</small></span>
+                </label>
+                <label class="mode">
+                    <input class="form-check-input" type="radio" name="ModeCommande" id="mode-a-emporter" value="@ModeCommande.A_EMPORTER" checked="@(Model.ModeCommande == ModeCommande.A_EMPORTER)" />
+                    <span><strong>À emporter</strong><small>Au comptoir</small></span>
+                </label>
+                <span asp-validation-for="ModeCommande"></span>
+            </fieldset>
+
+            <div id="groupe-table">
+                <label asp-for="TableRestaurantId" class="form-label"></label>
+                <select asp-for="TableRestaurantId" asp-items="ViewBag.TableRestaurantId" class="form-select" aria-describedby="erreur-table">
+                    <option value="">Choisir une table</option>
+                </select>
+                <span asp-validation-for="TableRestaurantId" id="erreur-table"></span>
+            </div>
+
+            @if (!estClient)
+            {
+                <div>
+                    <label asp-for="ClientId" class="form-label"></label>
+                    <select asp-for="ClientId" asp-items="ViewBag.ClientId" class="form-select" aria-describedby="erreur-client">
+                        <option value="">Choisir un client</option>
+                    </select>
+                    <span asp-validation-for="ClientId" id="erreur-client"></span>
+                </div>
+            }
+
+            @if (estEdition)
+            {
+                <div>
+                    <label asp-for="Statut" class="form-label"></label>
+                    <select asp-for="Statut" class="form-select" aria-describedby="erreur-statut">
+                        @foreach (var statut in statuts)
+                        {
+                            <option value="@statut">@CommandeService.LibelleStatut(statut)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Statut" id="erreur-statut"></span>
+                </div>
+            }
+        </section>
+
+        <section aria-labelledby="titre-plats">
+            <h2 id="titre-plats">@(estClient ? "La carte" : "Plats")</h2>
+            @if (!plats.Any())
+            {
+                <partial name="_EtatVide" model='new EtatVide("bi-journal-x", "Aucun plat disponible", "La carte est vide pour le moment. Revenez un peu plus tard.")' />
+            }
+            else
+            {
+                <ul class="plats">
+                    @foreach (var plat in plats)
+                    {
+                        var photo = Affichage.Photo(plat.Nom);
+                        // Ancre des liens de l'accueil client (#couscous), sur le premier plat de ce type
+                        var ancre = photo != null && ancres.Add(photo) ? photo : null;
+                        <li class="plat" id="@ancre" data-id="@plat.IdPlat" data-nom="@plat.Nom" data-prix="@Dh(plat.Prix)">
+                            @if (estClient)
+                            {
+                                <div class="plat-visuel" aria-hidden="true">
+                                    @if (photo != null)
+                                    {
+                                        <img src="~/img/accueil/@(photo).webp" width="900" height="900" alt="" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="dessin">@Affichage.DessinParDefaut</span>
+                                    }
+                                </div>
+                            }
+                            <div class="plat-texte">
+                                <h3>@plat.Nom</h3>
+                                @if (!string.IsNullOrWhiteSpace(plat.Description))
+                                {
+                                    <p>@plat.Description</p>
+                                }
+                                @if (!plat.Disponibilite)
+                                {
+                                    <p class="indisponible"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>Plus au menu</p>
+                                }
+                            </div>
+                            <span class="prix">@Dh(plat.Prix) DH</span>
+                            <div class="plat-action">
+                                <button type="button" class="btn btn-contour btn-ajouter" aria-label="Ajouter @plat.Nom"><i class="bi bi-plus-lg" aria-hidden="true"></i>Ajouter</button>
+                                <div class="quantite" role="group" aria-label="Quantité de @plat.Nom" hidden>
+                                    <button type="button" class="btn-moins" aria-label="Diminuer : @plat.Nom"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+                                    <span class="plat-quantite">0</span>
+                                    <button type="button" class="btn-plus" aria-label="Augmenter : @plat.Nom"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+
+    <section class="bloc recap" id="recap" tabindex="-1" aria-labelledby="titre-recap">
+        <h2 id="titre-recap">@(estClient ? "Votre commande" : "Récapitulatif")</h2>
+
+        <p class="recap-vide" id="recap-vide" hidden="@(lignes.Count > 0)">Ajoutez un plat de la liste pour commencer.</p>
+        <ul class="recap-lignes" id="lignes">
+            @for (int n = 0; n < lignes.Count; n++)
+            {
+                var (ligne, index) = lignes[n];
+                AfficherLigne(n, ligne.PlatId, plats.FirstOrDefault(p => p.IdPlat == ligne.PlatId), ligne.Quantite, ligne.Personnalisation, ErreursLigne(index));
+            }
+        </ul>
+
+        <div class="recap-pied">
+            <p class="erreur-champ" id="erreur-plats" role="alert">@(apresErreur && lignes.Count == 0 && ErreursLigne(0).Any() ? "Ajoutez au moins un plat à la commande." : "")</p>
+            <div class="recap-total">
+                <span>Total estimé</span>
+                <span class="prix" id="total">0.00 DH</span>
+            </div>
+            <button type="submit" class="btn btn-resto btn-lg">@(estEdition ? "Enregistrer" : "Valider la commande")</button>
+            @if (estEdition)
+            {
+                <a asp-action="Details" asp-route-id="@Model.IdCommande" class="btn btn-discret">Annuler les modifications</a>
+            }
+        </div>
+    </section>
 </div>
 
-<template id="template-ligne">
-    <tr class="ligne-commande">
-        <td>
-            <select class="form-select select-plat">
-                <option value="" data-prix="0">-- Choisir un plat --</option>
-                @foreach (var plat in plats)
-                {
-                    var prixInvariant = plat.Prix.ToString("0.00", CultureInfo.InvariantCulture);
-                    <option value="@plat.IdPlat" data-prix="@prixInvariant">
-                        @plat.Nom (@plat.Prix.ToString("0.00") DH)@(plat.Disponibilite ? "" : " [Indisponible]")
-                    </option>
-                }
-            </select>
-        </td>
-        <td>
-            <input type="number" value="1" min="1" max="100" class="form-control input-quantite" />
-        </td>
-        <td>
-            <input type="text" maxlength="250" placeholder="Ex : sans oignon, sauce à part..." class="form-control input-perso" />
-        </td>
-        <td class="text-end text-nowrap">
-            <span class="prix-unitaire">0.00</span> DH
-        </td>
-        <td class="text-end fw-semibold text-nowrap">
-            <span class="sous-total">0.00</span> DH
-        </td>
-        <td class="text-end">
-            <button type="button" class="btn btn-sm btn-outline-danger btn-supprimer-ligne" title="Retirer">
-                &times;
-            </button>
-        </td>
-    </tr>
+@* Téléphone et tablette : accès au récapitulatif, caché quand celui-ci est à l'écran *@
+<div class="barre-commande" id="barre-commande" hidden>
+    <span><strong id="barre-articles"></strong><span class="prix" id="barre-total"></span></span>
+    <a href="#recap" class="btn btn-resto">Voir la commande</a>
+</div>
+
+<p class="visually-hidden" id="annonce" aria-live="polite"></p>
+
+<template id="modele-ligne">
+    @{ AfficherLigne(0, 0, null, 1, null, new List<string>()); }
 </template>
