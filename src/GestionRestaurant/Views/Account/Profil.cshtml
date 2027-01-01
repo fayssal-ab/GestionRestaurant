@@ -1,37 +1,56 @@
-@using GestionRestaurant.Models
 @model Utilisateur
 @{
     ViewData["Title"] = "Mon profil";
+    var type = Model is Gerant ? "gérant" : Model is Serveur ? "serveur" : "client";
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/comptes.css" asp-append-version="true" /> }
 
-<h2 class="mb-4">Mon profil</h2>
+<div class="bloc-etroit">
+    <div class="page-tete">
+        <div>
+            <h1>Mon profil</h1>
+            <p>Vous êtes connecté avec un compte @type.</p>
+        </div>
+    </div>
 
-<div class="card shadow-sm col-md-8">
-    <div class="card-body">
-        <dl class="row mb-0">
-            <dt class="col-sm-4">Nom complet</dt>
-            <dd class="col-sm-8">@Model.NomComplet</dd>
-
-            <dt class="col-sm-4">Email</dt>
-            <dd class="col-sm-8">@Model.Email</dd>
-
-            <dt class="col-sm-4">Téléphone</dt>
-            <dd class="col-sm-8">@Model.Telephone</dd>
-
+    <div class="bloc">
+        <dl class="fiche">
+            <dt>Nom complet</dt>
+            <dd>@Model.NomComplet</dd>
+            <dt>Email</dt>
+            <dd>@Model.Email</dd>
+            <dt>Téléphone</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Telephone) ? "Non renseigné" : Model.Telephone)</dd>
             @if (Model is Client client)
             {
-                <dt class="col-sm-4">Adresse</dt>
-                <dd class="col-sm-8">@client.Adresse</dd>
+                <dt>Adresse</dt>
+                <dd>@(string.IsNullOrWhiteSpace(client.Adresse) ? "Non renseignée" : client.Adresse)</dd>
             }
-
             @if (Model is Employe employe)
             {
-                <dt class="col-sm-4">Rôle</dt>
-                <dd class="col-sm-8">@employe.Role?.Nom</dd>
-
-                <dt class="col-sm-4">Date d'embauche</dt>
-                <dd class="col-sm-8">@employe.DateEmbauche.ToString("dd/MM/yyyy")</dd>
+                <dt>Rôle</dt>
+                <dd>@employe.Role?.Nom</dd>
+                <dt>Date d'embauche</dt>
+                <dd>@employe.DateEmbauche.ToString("dd/MM/yyyy")</dd>
             }
         </dl>
     </div>
+
+    @if (Model is Client)
+    {
+        <div class="form-actions">
+            <a class="btn btn-contour" asp-controller="Commandes" asp-action="MesCommandes">Mes commandes</a>
+            <a class="btn btn-contour" asp-controller="Reservations" asp-action="MesReservations">Mes réservations</a>
+        </div>
+    }
+    else if (Model is Gerant)
+    {
+        <div class="form-actions">
+            <a class="btn btn-contour" asp-controller="Employes" asp-action="Edit" asp-route-id="@Model.IdUtilisateur">Modifier ma fiche employé</a>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mt-3">Une information à corriger ? Demandez au gérant de mettre à jour votre fiche.</p>
+    }
 </div>
