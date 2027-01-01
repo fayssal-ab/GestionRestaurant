@@ -1,6 +1,7 @@
 @{
     bool staff = User.IsInRole("Gerant") || User.IsInRole("Serveur");
     bool client = User.IsInRole("Client");
+    string initiale = User.Identity?.Name is { Length: > 0 } nom ? nom[..1].ToUpper() : "?";
     var page = $"{ViewContext.RouteData.Values["controller"]}/{ViewContext.RouteData.Values["action"]}";
     string? Actif(string nom) => page == nom ? "page" : null;
     // ViewData["Large"] = true : la vue gère elle-même sa largeur (accueil visiteur)
@@ -18,6 +19,11 @@
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
+    @if (client)
+    {
+        @* Après les styles de la page, qu'il habille pour le client *@
+        <link rel="stylesheet" href="~/css/pages/client.css" asp-append-version="true" />
+    }
 </head>
 <body class="@(staff ? "espace-staff" : client ? "espace-client" : "espace-public")">
     <a class="aller-contenu" href="#contenu">Aller au contenu</a>
@@ -51,7 +57,7 @@
                         <a asp-controller="Reservations" asp-action="MesReservations" aria-current="@Actif("Reservations/MesReservations")"><i class="bi bi-calendar-check" aria-hidden="true"></i><span><span class="d-none d-lg-inline">Mes </span>réservations</span></a>
                     </nav>
                     <div class="compte-client">
-                        <a class="btn-icone" asp-controller="Account" asp-action="Profil" aria-label="Mon profil (@User.Identity?.Name)" title="Mon profil"><i class="bi bi-person-circle" aria-hidden="true"></i></a>
+                        <a class="btn-icone" asp-controller="Account" asp-action="Profil" aria-label="Mon profil (@User.Identity?.Name)" title="Mon profil"><span class="initiale" aria-hidden="true">@initiale</span></a>
                         <form asp-controller="Account" asp-action="Logout" method="post">
                             <button type="submit" class="btn-icone" aria-label="Déconnexion" title="Déconnexion"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button>
                         </form>

@@ -7,7 +7,8 @@
         && Model.DateHeure.Date.Add(Model.HeureDebut) > DateTime.Now;
     string quand = $"{Model.DateHeure:dddd d MMMM} à {Model.HeureDebut:hh\\:mm}";
 }
-<li class="carte-reservation">
+<li class="carte-reservation @(Model.Statut == StatutReservation.Annulee ? "est-annulee" : null)">
+    <div class="carte-date" aria-hidden="true"><strong>@Model.DateHeure.Day</strong>@Model.DateHeure.ToString("MMM")</div>
     <div class="carte-infos">
         <h3 class="jour">@Model.DateHeure.ToString(Model.DateHeure.Year == DateTime.Today.Year ? "dddd d MMMM" : "dddd d MMMM yyyy")</h3>
         <p class="nombre">@Model.HeureDebut.ToString(@"hh\:mm") à @Model.HeureFin.ToString(@"hh\:mm")</p>

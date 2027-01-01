@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using GestionRestaurant.Models;
 
 namespace GestionRestaurant.ViewModels
@@ -8,6 +9,19 @@ namespace GestionRestaurant.ViewModels
     // Libellés, couleurs et icônes des statuts, utilisés par le partial _Statut
     public static class Affichage
     {
+        // Illustration d'un plat d'après son nom : photo de img/accueil, sinon un dessin de la police Counterscraps.
+        // "y" est un saladier, utilisé pour un plat que l'on ne reconnaît pas.
+        private static readonly (string Mot, string Photo)[] Photos =
+        {
+            ("salade", "salade"), ("tajine", "tajine"), ("couscous", "couscous"), ("pastilla", "pastilla"),
+            ("burger", "burger"), ("jus", "jus"), ("th[ée]", "the")
+        };
+
+        public static string? Photo(string? nom) => Photos
+            .FirstOrDefault(p => Regex.IsMatch(nom ?? "", $@"\b{p.Mot}", RegexOptions.IgnoreCase)).Photo;
+
+        public const string DessinParDefaut = "y";
+
         public static string Libelle(StatutReservation statut) => statut switch
         {
             StatutReservation.EnAttente => "En attente",

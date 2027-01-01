@@ -26,6 +26,7 @@
     // Statuts : au premier affichage, on ne propose que les changements possibles
     var statuts = Enum.GetValues<StatutCommande>().Where(s => apresErreur || CommandeService.EstTransitionValide(Model.Statut, s)).ToList();
 
+    var ancres = new HashSet<string>();
     string Dh(double prix) => prix.ToString("0.00", CultureInfo.InvariantCulture);
 }
 
@@ -140,7 +141,7 @@
         </section>
 
         <section aria-labelledby="titre-plats">
-            <h2 id="titre-plats">Plats</h2>
+            <h2 id="titre-plats">@(estClient ? "La carte" : "Plats")</h2>
             @if (!plats.Any())
             {
                 <partial name="_EtatVide" model='new EtatVide("bi-journal-x", "Aucun plat disponible", "La carte est vide pour le moment. Revenez un peu plus tard.")' />
@@ -150,7 +151,23 @@
                 <ul class="plats">
                     @foreach (var plat in plats)
                     {
-                        <li class="plat" data-id="@plat.IdPlat" data-nom="@plat.Nom" data-prix="@Dh(plat.Prix)">
+                        var photo = Affichage.Photo(plat.Nom);
+                        // Ancre des liens de l'accueil client (#couscous), sur le premier plat de ce type
+                        var ancre = photo != null && ancres.Add(photo) ? photo : null;
+                        <li class="plat" id="@ancre" data-id="@plat.IdPlat" data-nom="@plat.Nom" data-prix="@Dh(plat.Prix)">
+                            @if (estClient)
+                            {
+                                <div class="plat-visuel" aria-hidden="true">
+                                    @if (photo != null)
+                                    {
+                                        <img src="~/img/accueil/@(photo).webp" width="900" height="900" alt="" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="dessin">@Affichage.DessinParDefaut</span>
+                                    }
+                                </div>
+                            }
                             <div class="plat-texte">
                                 <h3>@plat.Nom</h3>
                                 @if (!string.IsNullOrWhiteSpace(plat.Description))

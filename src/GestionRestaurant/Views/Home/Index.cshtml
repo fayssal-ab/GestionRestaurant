@@ -6,7 +6,8 @@
         : User.IsInRole("Client") ? "_AccueilClient"
         : "_AccueilVisiteur";
     bool visiteur = vue == "_AccueilVisiteur";
-    ViewData["Large"] = visiteur;
+    bool client = vue == "_AccueilClient";
+    ViewData["Large"] = visiteur || client;
 }
 @section Styles {
     @if (visiteur)
@@ -18,6 +19,12 @@
                 document.documentElement.classList.add("anime");
         </script>
     }
+    else if (client)
+    {
+        <script>
+            if (matchMedia("(prefers-reduced-motion: no-preference)").matches) document.documentElement.classList.add("anime");
+        </script>
+    }
     else
     {
         <link rel="stylesheet" href="~/css/pages/accueil.css" asp-append-version="true" />
@@ -27,6 +34,12 @@
 @section Scripts {
     @if (visiteur)
     {
+        <script src="~/js/lettres.js" asp-append-version="true"></script>
         <script src="~/js/visiteur.js" asp-append-version="true"></script>
+    }
+    else if (client)
+    {
+        <script src="~/js/lettres.js" asp-append-version="true"></script>
+        <script src="~/js/client.js" asp-append-version="true"></script>
     }
 }

@@ -16,6 +16,7 @@
     </div>
 </div>
 
+<div class="@(estServeur ? null : "reserver-deux")">
 <form asp-action="Create" method="post" class="bloc formulaire-reservation" id="form-reservation">
     <partial name="_Formulaire" />
     <div class="form-actions">
@@ -26,6 +27,11 @@
         }
     </div>
 </form>
+@if (!estServeur)
+{
+    <figure class="reserver-arche" aria-hidden="true"><img src="~/img/accueil/reserver.webp" width="900" height="1200" alt="" /></figure>
+}
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

@@ -9,11 +9,15 @@
     <div class="page-tete">
         <div>
             <h1>Mon profil</h1>
-            <p>Vous êtes connecté avec un compte @type.</p>
+            <p>@(Model is Client ? Model.NomComplet : $"Vous êtes connecté avec un compte {type}.")</p>
         </div>
     </div>
 
     <div class="bloc">
+        @if (Model is Client)
+        {
+            <span class="profil-etoile" aria-hidden="true">@Model.NomComplet[..1].ToUpper()</span>
+        }
         <dl class="fiche">
             <dt>Nom complet</dt>
             <dd>@Model.NomComplet</dd>

@@ -1,4 +1,4 @@
-/* Pages d'accueil : client, serveur, gérant */
+/* Pages d'accueil : serveur, gérant. Celle du client est dans client.css */
 
 /* ---------- Commun aux espaces connectés ---------- */
 .lien-suite { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: var(--t-petit); color: var(--encre); white-space: nowrap; }
@@ -19,27 +19,6 @@
 .lignes small { color: var(--encre-2); font-size: var(--t-petit); }
 .ligne-fin { display: flex; align-items: center; justify-content: flex-end; gap: var(--e3); flex: none; }
 @media (max-width: 575.98px) { .ligne-fin { flex-direction: column; align-items: flex-end; gap: var(--e1); } }
-
-/* ---------- Client ---------- */
-.client { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e5); }
-.client-colonne { display: contents; }
-.client .historique { order: 1; }
-@media (min-width: 768px) {
-  .client { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-  .client-colonne { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e5); }
-}
-.client .bloc h2 { margin-bottom: var(--e4); }
-.suivi + .suivi { margin-top: var(--e5); padding-top: var(--e5); border-top: 1px solid var(--trait); }
-.suivi-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); }
-.suivi-etapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e1); margin: var(--e3) 0; }
-.suivi-etapes span { height: 6px; border-radius: 3px; background: var(--trait); }
-.suivi-etapes .fait { background: var(--encre); }
-.suivi p { margin: 0; }
-.suivi-pied { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--e3); margin-top: var(--e4); color: var(--encre-2); }
-.suivi-pied .prix { color: var(--encre); }
-.rdv { margin: 0; font-size: 1.75rem; font-weight: 650; line-height: 1.2; }
-.rdv span { display: block; font-size: var(--t-grand); font-weight: 500; font-variant-numeric: tabular-nums; }
-.rdv-statut { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e3); margin: var(--e4) 0 0; }
 
 /* ---------- Serveur ---------- */
 .activite { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); padding: 0; }

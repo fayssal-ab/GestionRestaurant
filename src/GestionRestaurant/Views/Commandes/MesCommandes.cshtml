@@ -41,6 +41,22 @@
                         <partial name="_Statut" model="cmd.Statut" />
                     </div>
                     <p>@Lieu(cmd), passée @Quand(cmd.DateCommande)</p>
+                    <div class="vignettes" aria-hidden="true">
+                        @foreach (var nom in cmd.Lignes.Select(l => l.Plat?.Nom).Distinct().Take(4))
+                        {
+                            var photo = Affichage.Photo(nom);
+                            <span>
+                                @if (photo != null)
+                                {
+                                    <img src="~/img/accueil/@(photo).webp" width="900" height="900" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    @Affichage.DessinParDefaut
+                                }
+                            </span>
+                        }
+                    </div>
                     <partial name="_LignesResume" model="cmd.Lignes" />
                     <div class="commande-carte-pied">
                         <span class="prix">@cmd.Total.ToString("0.00") DH</span>

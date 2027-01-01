@@ -1,4 +1,4 @@
-Photos de la page d'accueil, licence Unsplash (https://unsplash.com/license).
+Licence Unsplash (https://unsplash.com/license), sauf mention contraire sur la ligne.
 Photos d'illustration : elles ne montrent pas les plats réels du restaurant.
 
 - ouverture.webp : sour moha, https://unsplash.com/photos/5t2SP3vQz28
@@ -8,3 +8,6 @@ Photos d'illustration : elles ne montrent pas les plats réels du restaurant.
 - commander.webp : Hakan Çınar, https://unsplash.com/photos/QFGOSN99_lU
 - tajine.webp : Thiébaud Faix, https://unsplash.com/photos/KXTAn5FzDac
 - couscous.webp : Louis Hansel, https://unsplash.com/photos/k2ZCm7LCj8E
+- pastilla.webp : Bex.Walton, CC BY 2.0 (recadrée), https://commons.wikimedia.org/wiki/File:Pastilla_au_poulet_et_sucre_glace.jpg
+- burger.webp : JIP, CC BY-SA 4.0 (recadrée), https://commons.wikimedia.org/wiki/File:Heavy_Burger.jpg
+- jus.webp : Agency of the United States Department of Agricult, Public domain (recadrée), https://commons.wikimedia.org/wiki/File:Orange_juice_1_edit1.jpg
