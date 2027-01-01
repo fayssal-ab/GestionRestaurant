@@ -1,7 +1,10 @@
 /* Système visuel de l'application. Les styles propres à une page sont dans css/pages/. */
 
-@font-face { font-family: "Figtree"; src: url("../fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
-@font-face { font-family: "Young Serif"; src: url("../fonts/young-serif.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Baloo"; src: url("../fonts/baloo.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+/* Titres : voir fonts/LISEZMOI.md. Sans ce fichier, Marhey prend le relais. */
+@font-face { font-family: "Black Burger"; src: url("../fonts/black-burger.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Marhey"; src: url("../fonts/marhey.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Marhey"; src: url("../fonts/marhey-arabe.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+600-6FF; }
 
 :root {
   /* Couleurs : la brique est réservée à l'action principale et à l'élément actif */
@@ -29,8 +32,8 @@
   --rayon-s: 6px; --rayon: 10px; --rayon-l: 14px;
   --ombre: 0 8px 28px rgba(35, 29, 26, .14);
   --t-petit: .875rem; --t-base: 1rem; --t-moyen: 1.125rem; --t-grand: 1.375rem; --t-titre: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem);
-  --titre: "Young Serif", Georgia, serif;
-  --texte: "Figtree", system-ui, sans-serif;
+  --titre: "Black Burger", "Marhey", "Trebuchet MS", sans-serif;
+  --texte: "Baloo", system-ui, sans-serif;
 
   --lateral: 244px;
   --barre-h: 60px;
@@ -42,9 +45,12 @@
 
 /* ---------- Base ---------- */
 html { scroll-padding-top: calc(var(--barre-h) + 1rem); }
+/* Black Burger remplace des lettres par des variantes décoratives, illisibles en petit */
+html { font-variant-ligatures: none; }
+
 body { margin: 0; background: var(--fond); color: var(--encre); font-family: var(--texte); font-size: var(--t-base); line-height: 1.5; min-height: 100dvh; }
 h1, h2, h3, h4, h5, h6 { color: inherit; text-wrap: balance; }
-h1, .h1 { font-family: var(--titre); font-weight: 400; font-size: var(--t-titre); line-height: 1.15; margin: 0; }
+h1, .h1 { font-family: var(--titre); font-weight: 700; font-size: var(--t-titre); line-height: 1.15; margin: 0; }
 h2, .h2, .h4 { font-weight: 650; font-size: var(--t-grand); line-height: 1.25; }
 h3, .h3 { font-weight: 650; font-size: var(--t-moyen); line-height: 1.3; }
 a { color: var(--brique); text-underline-offset: 3px; }
@@ -172,7 +178,7 @@ main > .container > .message { margin-top: var(--e4); }
 .dropdown-item.danger { color: var(--rouge); }
 
 /* ---------- Navigation ---------- */
-.marque { font-family: var(--titre); font-size: 1.3rem; color: var(--brique); text-decoration: none; white-space: nowrap; }
+.marque { font-family: var(--titre); font-weight: 700; font-size: 1.3rem; color: var(--brique); text-decoration: none; white-space: nowrap; }
 
 .barre-haut { position: sticky; top: 0; z-index: 1020; background: var(--surface); border-bottom: 1px solid var(--trait); }
 .barre-haut > .container { display: flex; align-items: center; gap: var(--e5); min-height: var(--barre-h); }

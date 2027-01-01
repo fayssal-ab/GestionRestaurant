@@ -21,10 +21,16 @@ main > .container:empty { display: none; }
 .mur-zellige { touch-action: pan-y; }
 .mur-texte { position: relative; padding-block: var(--e6); pointer-events: none; }
 .mur-texte a { pointer-events: auto; }
-.mur h1 { font-size: clamp(2.9rem, min(7.4vw, 12.5svh), 7rem); line-height: .98; letter-spacing: -.02em; }
-.ligne { display: block; overflow: clip; overflow-clip-margin: .1em; padding-bottom: .1em; margin-bottom: -.1em; }
-.ligne > span { display: block; }
-.mur-texte p { margin: var(--e5) 0; font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); }
+.mur h1 { font-size: clamp(3.4rem, min(10.6vw, 21svh), 11rem); line-height: 1.02; letter-spacing: -.02em; white-space: nowrap; }
+.safran { color: #f6bd4f; }
+.arabe { font-variant-ligatures: normal; font-family: var(--titre); font-weight: 700; line-height: 1.3; width: max-content; }
+.mur-texte .arabe { margin: 0; font-size: clamp(1.6rem, 1rem + 2vw, 2.9rem); color: #f3e4d3; }
+/* Lettres découpées par visiteur.js : chacune réagit à la souris et au défilement */
+@font-face { font-family: "Counterscraps"; src: url("../../fonts/counterscraps.woff2") format("woff2"); font-display: block; }
+.ingredients { font: 400 2.2rem/1.4 "Counterscraps"; letter-spacing: .18em; width: max-content; color: #fff3dc; user-select: none; }
+.lettre { display: inline-block; will-change: transform; }
+.ligne { display: block; }
+.mur-texte p:not(.arabe) { margin: var(--e4) 0 var(--e5); font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); }
 .mur-actions { display: flex; flex-wrap: wrap; gap: var(--e3); }
 .mur :focus-visible { outline-color: #fff; }
 .mur-fin { display: none; }
@@ -32,12 +38,12 @@ main > .container:empty { display: none; }
 @media (max-width: 767.98px) {
   .mur-scene { align-items: flex-end; }
   .mur-photo { transform: translateY(-19%) scale(1.4); }
-  .mur h1 { font-size: clamp(2.5rem, min(13.2vw, 8.6svh), 4.2rem); }
-  .mur-texte p { margin: var(--e4) 0; }
+  .mur h1 { font-size: clamp(3rem, min(19vw, 15svh), 7.5rem); }
+  .mur-texte p:not(.arabe) { margin: var(--e3) 0 var(--e4); }
   .mur-actions .btn { flex: 1 1 auto; }
 }
 @media (max-width: 400px) {
-  .mur-texte p { font-size: 1rem; }
+  .mur-texte p:not(.arabe) { font-size: 1rem; }
   .mur-actions { gap: var(--e2); }
   .mur-actions .btn { padding-inline: .8rem; font-size: 1rem; }
 }
@@ -52,14 +58,9 @@ main > .container:empty { display: none; }
 .anime .mur { height: 230svh; }
 .anime .mur-scene { position: sticky; top: var(--barre-h); height: var(--scene); min-height: 0; }
 .anime .mur-photo { will-change: transform; }
-.anime .ligne > span { animation: monte 1s var(--sortie) both; }
-.anime .ligne:nth-child(2) > span { animation-delay: .08s; }
-.anime .ligne:nth-child(3) > span { animation-delay: .16s; }
-.anime .ligne:nth-child(4) > span { animation-delay: .24s; }
-@keyframes monte { from { transform: translateY(110%); } }
 .anime .mur-fin {
   display: block; position: absolute; left: 0; bottom: 0; margin: 0; max-width: min(88vw, 15em); padding: .6em .8em .7em;
-  background: var(--brique); font-family: var(--titre); font-size: clamp(1.6rem, 1rem + 2.4vw, 3rem); line-height: 1.12; text-wrap: balance;
+  background: var(--brique); font-family: var(--titre); font-weight: 700; font-size: clamp(1.6rem, 1rem + 2.4vw, 3rem); line-height: 1.12; text-wrap: balance;
   transform: translateY(101%); transition: transform .8s var(--sortie);
 }
 .anime .mur-fin.visible { transform: none; }
@@ -70,7 +71,7 @@ main > .container:empty { display: none; }
 .plats { list-style: none; margin: 0 auto; max-width: 1160px; padding: var(--e8) var(--e4); display: grid; gap: var(--e7); grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
 .plat-photo { aspect-ratio: 1; clip-path: var(--etoile); overflow: hidden; }
 .plat-photo img { width: 100%; height: 100%; object-fit: cover; }
-.plat h3 { margin: var(--e4) 0 var(--e2); font-family: var(--titre); font-weight: 400; font-size: 2rem; line-height: 1.05; }
+.plat h3 { margin: var(--e4) 0 var(--e2); font-family: var(--titre); font-weight: 700; font-size: 2rem; line-height: 1.05; }
 .plat p { margin: 0; font-size: var(--t-moyen); max-width: 30ch; }
 
 .anime .repas { height: 460svh; transition: background-color .9s var(--sortie); }
@@ -78,7 +79,7 @@ main > .container:empty { display: none; }
 .anime .repas[data-plat="1"] { background: #7a2a1b; }
 .anime .repas[data-plat="2"] { background: #7d4a0c; }
 .anime .repas[data-plat="3"] { background: #123f52; }
-.anime .repas-scene { position: sticky; top: var(--barre-h); height: var(--scene); overflow: clip; --taille: min(88svh, 52vw); --cx: 72%; --cy: 50%; }
+.anime .repas-scene { position: sticky; top: var(--barre-h); height: var(--scene); overflow: clip; --taille: min(84svh, 48vw); --cx: 75%; --cy: 50%; }
 .anime .plats { position: absolute; inset: 0; max-width: none; padding: 0; display: block; }
 .anime .plat { position: absolute; inset: 0; pointer-events: none; }
 .anime .plat-photo, .anime .repas-trait {
@@ -90,12 +91,28 @@ main > .container:empty { display: none; }
 .anime .plat-photo img { transform: rotate(calc(var(--r, 0deg) * -1)) scale(var(--z, 1.1)); }
 .anime .repas-trait { display: block; overflow: visible; transform: translate(calc(var(--px, 0px) * -1.6), calc(var(--py, 0px) * -1.6)) rotate(var(--rt, 0deg)) scale(1.24); }
 .repas-trait polygon { fill: none; stroke: rgba(255, 255, 255, .38); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.anime .plat-texte { position: absolute; z-index: 2; left: max(5vw, calc(50vw - 568px)); top: 50%; width: 34vw; transform: translateY(-50%); }
-.anime .plat h3 { margin: 0; font-size: clamp(3rem, 7vw, 7.5rem); letter-spacing: -.02em; line-height: 1; width: max-content; max-width: 60vw; overflow: clip; padding: .06em .04em .16em 0; }
-.anime .plat h3 > span { display: block; transform: translateY(115%); transition: transform .45s cubic-bezier(.7, 0, .84, 0); }
-.anime .plat p { margin-top: var(--e3); font-size: clamp(1.125rem, 1rem + .6vw, 1.5rem); max-width: 17em; opacity: 0; transition: opacity .25s; }
-.anime .plat.actif h3 > span { transform: none; transition: transform .9s var(--sortie) .15s; }
+.anime .plat-texte { position: absolute; z-index: 2; left: max(5vw, calc(50vw - 568px)); top: 50%; transform: translateY(-50%); }
+.anime .plat h3 { margin: 0; font-size: clamp(4rem, min(11.2vw, 26svh), 14rem); letter-spacing: -.02em; line-height: 1.05; width: max-content; position: relative; }
+.plat .arabe { margin: 0; font-size: clamp(1.6rem, 1rem + 2.2vw, 3rem); color: #f6cf7d; }
+.anime .plat p:not(.arabe) { margin-top: var(--e4); font-size: clamp(1.125rem, 1rem + .6vw, 1.5rem); max-width: 17em; }
+.anime .plat p { opacity: 0; transition: opacity .25s; }
 .anime .plat.actif p { opacity: 1; transition: opacity .6s .35s; }
+.repas-matiere { display: none; }
+.anime .repas-matiere { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+.anime .plat-couscous h3 { font-size: clamp(4rem, min(8.5vw, 26svh), 11rem); }
+.anime .ingredients { margin-top: var(--e4); font-size: clamp(3rem, 2rem + 3.6vw, 6rem); line-height: 1.2; }
+
+/* Chaque nom est fait de ce qu'on mange */
+.plat-salade .lettre:nth-child(3n+1) { color: #ff8266; }   /* tomate */
+.plat-salade .lettre:nth-child(3n+2) { color: #cdeb8b; }   /* concombre */
+.plat-salade .lettre:nth-child(3n) { color: #f7cfe3; }     /* oignon */
+.plat-tajine .lettre { background: linear-gradient(#fff0cf 15%, #ffb65c 62%, #ff8a4a); -webkit-background-clip: text; background-clip: text; color: transparent; padding-block: .1em; margin-block: -.1em; }
+.plat-couscous.en-grains h3 { color: transparent; }        /* dessiné grain par grain dans le canvas */
+.anime .plat-the h3 { color: rgba(255, 255, 255, .2); opacity: 0; transition: opacity .4s; }  /* le verre */
+.anime .plat-the.actif h3 { opacity: 1; }
+.verse { position: absolute; inset: 0; background: linear-gradient(#ffe2a0, #eda62f 35%, #d9822b); -webkit-background-clip: text; background-clip: text; color: transparent; clip-path: inset(100% 0 0); }
+
 /* Le texte passe toujours au-dessus des étoiles suivantes */
 .anime .plat { z-index: 0; }
 .anime .plat.actif { z-index: auto; }
@@ -109,7 +126,8 @@ main > .container:empty { display: none; }
 @media (max-width: 767.98px), (max-aspect-ratio: 1/1) {
   .anime .repas-scene { --taille: min(112vw, 62svh); --cx: 50%; --cy: 36%; }
   .anime .plat-texte { left: var(--e4); right: var(--e4); width: auto; top: auto; bottom: calc(max(3svh, 12px) + 52px); transform: none; }
-  .anime .plat h3 { font-size: clamp(3rem, min(14vw, 11svh), 7rem); max-width: 100%; }
+  .anime .plat h3 { font-size: clamp(3.2rem, min(18vw, 14svh), 10rem); }
+  .anime .ingredients { margin-top: var(--e2); font-size: clamp(2.4rem, min(13vw, 7svh), 4.5rem); }
   .anime .repas-nav { left: 4px; }
 }
 
@@ -123,7 +141,7 @@ main > .container:empty { display: none; }
 .arche { position: relative; display: block; width: min(100%, 380px); height: clamp(320px, 52svh, 560px); border-radius: 190px 190px 0 0; overflow: hidden; perspective: 1100px; background: #120806; box-shadow: 0 0 0 10px var(--bois); transform: translateZ(0); }
 .arche img { width: 100%; height: 100%; object-fit: cover; }
 .porte-texte { display: grid; gap: var(--e3); width: min(100%, 400px); justify-items: start; }
-.porte-texte strong { font-family: var(--titre); font-weight: 400; font-size: clamp(1.9rem, 1.4rem + 1.5vw, 2.75rem); line-height: 1.08; }
+.porte-texte strong { font-family: var(--titre); font-weight: 700; font-size: clamp(1.9rem, 1.4rem + 1.5vw, 2.75rem); line-height: 1.08; }
 .porte-action { display: inline-flex; align-items: center; gap: var(--e3); min-height: 44px; font-weight: 650; font-size: var(--t-moyen); border-bottom: 2px solid #fff; }
 .porte-action .bi { transition: transform .5s var(--sortie); }
 .porte:hover .porte-action .bi { transform: translateX(8px); }
@@ -161,5 +179,5 @@ main > .container:empty { display: none; }
 
 /* ---------- Invitation ---------- */
 .compte-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e4) var(--e5); padding-block: var(--e7); }
-.compte-invite h2 { margin: 0; font-family: var(--titre); font-weight: 400; font-size: 2rem; }
+.compte-invite h2 { margin: 0; font-family: var(--titre); font-weight: 700; font-size: 2rem; }
 .compte-invite p { margin: var(--e1) 0 0; color: var(--encre-2); max-width: 56ch; }

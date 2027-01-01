@@ -7,10 +7,10 @@
     // Photos d'illustration : voir wwwroot/img/accueil/CREDITS.md
     var plats = new[]
     {
-        (Cle: "salade", Nom: "La salade", Texte: "Tomates, concombres, oignons. On commence frais."),
-        (Cle: "tajine", Nom: "Le tajine", Texte: "Il mijote sous son couvercle et arrive dans son plat."),
-        (Cle: "couscous", Nom: "Le couscous", Texte: "La semoule dessous, les légumes dessus."),
-        (Cle: "the", Nom: "Le thé", Texte: "À la menthe fraîche, versé de haut.")
+        (Cle: "salade", Arabe: "شلاضة", Nom: "Salade", Texte: "Tomates, concombres, oignons. On commence frais.", Dessins: "sPog"),
+        (Cle: "tajine", Arabe: "طاجين", Nom: "Tajine", Texte: "Il mijote sous son couvercle et arrive dans son plat.", Dessins: "bogS"),
+        (Cle: "couscous", Arabe: "كسكسو", Nom: "Couscous", Texte: "La semoule dessous, les légumes dessus.", Dessins: "JBhT"),
+        (Cle: "the", Arabe: "أتاي", Nom: "Atay", Texte: "Le thé à la menthe fraîche, versé de haut.", Dessins: "eQ")
     };
 }
 
@@ -23,14 +23,15 @@
         </picture>
         <canvas class="mur-zellige" aria-hidden="true"></canvas>
         <div class="container mur-texte">
-            <h1><span class="ligne"><span>Derrière</span></span> <span class="ligne"><span>le zellige,</span></span> <span class="ligne"><span>la table</span></span> <span class="ligne"><span>est servie</span></span></h1>
+            <p class="arabe" lang="ar" dir="rtl">مرحبا بيكم</p>
+            <h1><span class="ligne">Marhba,</span> <span class="ligne safran">à table&nbsp;!</span></h1>
             <p>Cuisine marocaine, sur place ou à emporter.</p>
             <div class="mur-actions">
                 <a class="btn btn-lg btn-clair" asp-controller="Reservations" asp-action="Create">Réserver une table</a>
                 <a class="btn btn-lg btn-clair-contour" asp-controller="Commandes" asp-action="Create">Commander</a>
             </div>
         </div>
-        <p class="mur-fin">On pose le plat au milieu, et chacun se sert.</p>
+        <p class="mur-fin">Le plat au milieu, et chacun se sert.</p>
     </div>
 </section>
 
@@ -47,12 +48,17 @@
                 <li class="plat plat-@plats[i].Cle @(i == 0 ? "actif" : null)">
                     <div class="plat-photo"><img src="~/img/accueil/@(plats[i].Cle).webp" width="1100" height="1100" alt="" loading="lazy" /></div>
                     <div class="plat-texte">
-                        <h3><span>@plats[i].Nom</span></h3>
+                        <p class="arabe" lang="ar" dir="rtl">@plats[i].Arabe</p>
+                        <h3>@plats[i].Nom</h3>
                         <p>@plats[i].Texte</p>
+                        @* Police de dessins Counterscraps : une lettre = un ingrédient *@
+                        <div class="ingredients" aria-hidden="true">@plats[i].Dessins</div>
                     </div>
                 </li>
             }
         </ol>
+        @* Vapeur du tajine et grains du couscous *@
+        <canvas class="repas-matiere" aria-hidden="true"></canvas>
         <div class="repas-nav" role="group" aria-label="Choisir un plat">
             @for (int i = 0; i < plats.Length; i++)
             {
@@ -81,7 +87,7 @@
             <span class="vantail gauche"></span><span class="vantail droite"></span>
         </span>
         <span class="porte-texte">
-            <strong>Ou emportez tout</strong>
+            <strong>Emportez tout</strong>
             <span>Composez votre commande plat par plat et suivez sa préparation, à emporter ou à table.</span>
             <span class="porte-action">Commander <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
         </span>
