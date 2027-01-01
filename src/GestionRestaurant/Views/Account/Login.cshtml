@@ -1,38 +1,51 @@
-@model GestionRestaurant.ViewModels.LoginViewModel
+@model LoginViewModel
 @{
     ViewData["Title"] = "Connexion";
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/comptes.css" asp-append-version="true" /> }
 
-<div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h2 class="mb-4">Connexion</h2>
-                <form asp-action="Login" method="post">
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-                    <input type="hidden" asp-for="ReturnUrl" />
+<div class="carte-compte">
+    <div class="carte-compte-form">
+        <h1>Bienvenue</h1>
+        @if (string.IsNullOrEmpty(Model.ReturnUrl))
+        {
+            <p>Connectez-vous pour retrouver votre espace.</p>
+        }
+        else
+        {
+            <p>Connectez-vous pour continuer. Vous reviendrez ensuite à la page demandée.</p>
+        }
 
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" autocomplete="username" />
-                        <span asp-validation-for="Email" class="text-danger small"></span>
+        <form asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" role="alert"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+
+            <div class="champs-compte">
+                <div>
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+                    <span asp-validation-for="Email"></span>
+                </div>
+                <div>
+                    <label asp-for="MotDePasse" class="form-label"></label>
+                    <div class="champ-mdp">
+                        <input asp-for="MotDePasse" class="form-control" autocomplete="current-password" required />
+                        <button type="button" class="btn-icone" data-voir-mdp="MotDePasse" aria-pressed="false" aria-label="Afficher le mot de passe" hidden><i class="bi bi-eye" aria-hidden="true"></i></button>
                     </div>
-                    <div class="mb-3">
-                        <label asp-for="MotDePasse" class="form-label"></label>
-                        <input asp-for="MotDePasse" class="form-control" autocomplete="current-password" />
-                        <span asp-validation-for="MotDePasse" class="text-danger small"></span>
-                    </div>
-
-                    <button type="submit" class="btn btn-resto w-100">Se connecter</button>
-                </form>
-                <p class="mt-3 mb-0 text-center">
-                    Pas encore de compte ? <a asp-action="Register">Inscrivez-vous</a>
-                </p>
+                    <span asp-validation-for="MotDePasse"></span>
+                </div>
             </div>
-        </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-resto">Se connecter</button>
+            </div>
+        </form>
+        <p class="autre-compte">Nouveau client&nbsp;? <a asp-action="Register">Créer un compte</a></p>
     </div>
+    <partial name="_PanneauCompte" />
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/comptes.js" asp-append-version="true"></script>
 }

@@ -1,0 +1,16 @@
+@model Employe
+@* Bouton de suppression avec confirmation, utilisé dans la liste et dans la fiche.
+   ViewData["Classe"] = style du bouton. *@
+@{
+    var texte = $"La fiche et le compte de {Model.NomComplet} seront supprimés définitivement.";
+    if (Model is Serveur)
+    {
+        texte += " Un serveur lié à des commandes ne peut pas être supprimé.";
+    }
+}
+<form asp-action="Delete" asp-route-id="@Model.IdUtilisateur" method="post"
+      data-confirmer="@texte" data-confirmer-titre="Supprimer @Model.NomComplet ?" data-confirmer-action="Supprimer">
+    <button type="submit" class="btn @ViewData["Classe"]" title="Supprimer" aria-label="Supprimer @Model.NomComplet">
+        <i class="bi bi-trash" aria-hidden="true"></i><span>Supprimer</span>
+    </button>
+</form>
