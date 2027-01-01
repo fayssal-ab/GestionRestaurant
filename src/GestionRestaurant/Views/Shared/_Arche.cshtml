@@ -1,0 +1,34 @@
+@* Dessin : une arche en zellige avec un tajine *@
+<svg class="arche" viewBox="0 0 400 500" aria-hidden="true">
+    <defs>
+        <clipPath id="arche-forme">
+            <path d="M44 500V262C14 196 46 92 200 14C354 92 386 196 356 262V500Z" />
+        </clipPath>
+        <pattern id="arche-zellige" width="100" height="100" patternUnits="userSpaceOnUse" x="50" y="14">
+            <image href="@Url.Content("~/img/zellige.svg")" width="100" height="100" />
+        </pattern>
+        <radialGradient id="arche-ombre" cx="50%" cy="68%" r="52%">
+            <stop offset="0" stop-color="#0b2f2a" stop-opacity=".97" />
+            <stop offset=".62" stop-color="#0b2f2a" stop-opacity=".86" />
+            <stop offset="1" stop-color="#0b2f2a" stop-opacity="0" />
+        </radialGradient>
+    </defs>
+    <g clip-path="url(#arche-forme)">
+        <rect width="400" height="500" fill="url(#arche-zellige)" />
+        <rect width="400" height="500" fill="url(#arche-ombre)" />
+        <rect y="446" width="400" height="54" fill="#f4efe1" />
+        <rect y="446" width="400" height="7" fill="#e0a02b" />
+    </g>
+    <path d="M44 500V262C14 196 46 92 200 14C354 92 386 196 356 262V500" fill="none" stroke="#e0a02b" stroke-width="8" />
+    <g class="vapeur" fill="none" stroke="#f4efe1" stroke-width="5" stroke-linecap="round">
+        <path d="M172 232c-12-14 12-24 0-42" />
+        <path d="M200 222c-12-14 12-26 0-46" />
+        <path d="M228 232c-12-14 12-24 0-42" />
+    </g>
+    <circle cx="200" cy="264" r="13" fill="#e0a02b" />
+    <path d="M200 272C212 318 252 356 282 396H118C148 356 188 318 200 272Z" fill="#c4623a" />
+    <path d="M200 272C212 318 252 356 282 396H226C222 350 208 310 200 272Z" fill="#a94d2a" />
+    <path d="M151 355Q200 370 249 355L262 371Q200 388 138 371Z" fill="#e0a02b" />
+    <rect x="100" y="395" width="200" height="12" rx="6" fill="#e9c27a" />
+    <path d="M108 407H292C286 434 262 448 200 448S114 434 108 407Z" fill="#a94d2a" />
+</svg>

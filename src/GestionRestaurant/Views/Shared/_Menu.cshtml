@@ -1,0 +1,57 @@
+@{
+    // Liens du menu selon le type d'utilisateur
+    var liens = new List<(string Controleur, string Action, string Texte, string Icone)>
+    {
+        ("Home", "Index", "Accueil", "accueil")
+    };
+
+    if (User.IsInRole("Gerant"))
+    {
+        liens.Add(("Commandes", "Index", "Commandes", "commandes"));
+        liens.Add(("Ventes", "Index", "Ventes", "ventes"));
+        liens.Add(("TableRestaurants", "Index", "Tables", "tables"));
+        liens.Add(("Employes", "Index", "Employés", "employes"));
+        liens.Add(("Roles", "Index", "Rôles", "roles"));
+        liens.Add(("Horaires", "Index", "Horaires", "horaires"));
+        liens.Add(("Taches", "Index", "Tâches", "taches"));
+    }
+
+    if (User.IsInRole("Serveur"))
+    {
+        liens.Add(("Reservations", "Index", "Réservations", "reservations"));
+        liens.Add(("Commandes", "Index", "Commandes", "commandes"));
+        liens.Add(("Ventes", "AEncaisser", "À encaisser", "argent"));
+        liens.Add(("Planning", "Index", "Mon planning", "planning"));
+    }
+
+    if (User.IsInRole("Client"))
+    {
+        liens.Add(("Reservations", "Create", "Réserver une table", "tables"));
+        liens.Add(("Reservations", "MesReservations", "Mes réservations", "reservations"));
+        liens.Add(("Commandes", "Create", "Commander", "commandes"));
+        liens.Add(("Commandes", "MesCommandes", "Mes commandes", "ventes"));
+    }
+
+    // Lien de la page ouverte ; sinon, la liste du même contrôleur (ex : Modifier -> Commandes)
+    var controleur = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var actif = liens.FirstOrDefault(l => l.Controleur == controleur && l.Action == action);
+    if (actif.Texte == null)
+    {
+        actif = liens.FirstOrDefault(l => l.Controleur == controleur && l.Action != "Create");
+    }
+}
+
+<ul class="liens">
+    @foreach (var l in liens)
+    {
+        bool ouvert = l == actif;
+        <li>
+            <a class="lien @(ouvert ? "actif" : "")" aria-current="@(ouvert ? "page" : null)"
+               asp-controller="@l.Controleur" asp-action="@l.Action">
+                <svg class="ico" aria-hidden="true"><use href="#i-@(l.Icone)" /></svg>
+                @l.Texte
+            </a>
+        </li>
+    }
+</ul>

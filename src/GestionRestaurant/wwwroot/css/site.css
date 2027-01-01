@@ -1,59 +1,1074 @@
-/* Couleurs du restaurant */
+/* =====================================================
+   Le Restaurant : vert et safran, motif zellige
+   1. Couleurs        5. Tableaux et badges
+   2. Base            6. Accueil et connexion
+   3. Menu            7. Pages particulières
+   4. Boutons, cartes, formulaires   8. Mobile, impression
+   ===================================================== */
+
+/* ---------- 1. Couleurs ---------- */
 :root {
-  --resto: #8b2e1f;
-  --resto-fonce: #6e2418;
+  --nuit: #0b2f2a;
+  --resto: #12584c;
+  --resto-fonce: #0d4239;
+  --resto-clair: #e1efea;
+  --safran: #e0a02b;
+  --safran-clair: #fcefd2;
+  --brique: #b3402a;
+  --brique-clair: #fae4de;
+  --bleu: #2b6591;
+  --bleu-clair: #e0ecf5;
+  --fond: #f1f5f2;
+  --encre: #14231f;
+  --gris: #56655f;
+  --ligne: #d9e2dd;
+  --rayon: 14px;
+  --ombre: 0 1px 2px rgba(11, 47, 42, .06), 0 6px 20px rgba(11, 47, 42, .06);
+  --titre: "El Messiri", Georgia, serif;
+  --texte: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --menu: 248px;
 }
 
+/* ---------- 2. Base ---------- */
 html {
   font-size: 15px;
-  position: relative;
-  min-height: 100%;
 }
 
 body {
-  background: #faf7f2;
+  background: var(--fond);
+  color: var(--encre);
+  font-family: var(--texte);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-.bg-resto {
-  background-color: var(--resto);
+h1, h2, h3, h4, h5 {
+  font-family: var(--titre);
+  font-weight: 700;
+  color: var(--nuit);
+  text-wrap: balance;
 }
 
-.btn-resto {
+h2 { font-size: 2rem; }
+h4 { font-size: 1.4rem; }
+h5 { font-size: 1.2rem; }
+
+a {
+  color: var(--resto);
+}
+
+a:hover {
+  color: var(--resto-fonce);
+}
+
+.text-muted {
+  color: var(--gris) !important;
+}
+
+.text-danger {
+  color: var(--brique) !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--safran);
+  outline-offset: 2px;
+}
+
+.ico {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -.25em;
+}
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 2rem 2rem 3rem;
+}
+
+.pied {
+  color: var(--gris);
+  font-size: .87rem;
+  padding: 1rem 2rem;
+  border-top: 1px solid var(--ligne);
+}
+
+/* Titre de la page à gauche, boutons à droite */
+.entete-page {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.entete-page h2,
+.entete-page p {
+  margin-bottom: 0;
+}
+
+.titre-section {
+  margin: 2rem 0 1rem;
+}
+
+/* ---------- 3. Menu ---------- */
+.barre {
+  background: var(--nuit) url("../img/zellige-trait.svg");
+  background-size: 72px;
+  color: #fff;
+}
+
+.marque {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  font-family: var(--titre);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.marque:hover {
+  color: #fff;
+}
+
+.marque svg {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+
+.barre-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+}
+
+.bouton-menu {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 10px;
+  color: #fff;
+  padding: .4rem .6rem;
+}
+
+.liens {
+  list-style: none;
+  margin: 0;
+  padding: .5rem .85rem;
+}
+
+.lien {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  padding: .62rem .8rem;
+  margin-bottom: .15rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #cfe0da;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+}
+
+.lien:hover {
+  background: rgba(255, 255, 255, .09);
+  color: #fff;
+}
+
+.lien.actif {
+  background: var(--safran);
+  color: var(--nuit);
+  font-weight: 700;
+}
+
+/* Visiteur : le bouton Connexion est déjà en safran */
+.visiteur .lien.actif {
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+}
+
+.compte {
+  padding: .85rem;
+  border-top: 1px solid rgba(255, 255, 255, .15);
+}
+
+.compte .role {
+  display: block;
+  font-size: .8rem;
+  font-weight: 400;
+  opacity: .8;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--resto-clair);
+  color: var(--resto);
+  font-weight: 700;
+  font-size: .85rem;
+}
+
+.barre .avatar {
+  background: var(--safran-clair);
+  color: var(--nuit);
+}
+
+/* Utilisateur connecté, grand écran : menu à gauche */
+@media (min-width: 992px) {
+  .avec-menu {
+    padding-left: var(--menu);
+  }
+
+  .avec-menu .barre {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--menu);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .avec-menu .barre-tete {
+    padding: 1.5rem 1.25rem 1rem;
+  }
+
+  .avec-menu .barre .collapse {
+    display: flex !important;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .barre .bouton-menu {
+    display: none;
+  }
+
+  /* Visiteur : menu en haut */
+  .visiteur .barre {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+  }
+
+  .visiteur .barre .collapse {
+    display: flex !important;
+  }
+
+  .visiteur .liens {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    padding: 0;
+  }
+
+  .visiteur .lien {
+    margin: 0;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- 4. Boutons, cartes, formulaires ---------- */
+.btn {
+  border-radius: 10px;
+  font-weight: 600;
+  padding: .5rem 1.05rem;
+}
+
+.btn-sm {
+  border-radius: 8px;
+  padding: .28rem .7rem;
+}
+
+.btn-lg {
+  padding: .7rem 1.4rem;
+  font-size: 1.07rem;
+}
+
+.btn:focus {
+  box-shadow: none;
+}
+
+.btn-resto,
+.btn-success {
   background-color: var(--resto);
   border-color: var(--resto);
   color: #fff;
 }
 
 .btn-resto:hover,
-.btn-resto:focus {
+.btn-resto:focus,
+.btn-success:hover,
+.btn-success:focus {
   background-color: var(--resto-fonce);
   border-color: var(--resto-fonce);
   color: #fff;
 }
 
-.hero {
-  background: #fff !important;
-  border-left: 6px solid var(--resto);
+.btn-safran {
+  background-color: var(--safran);
+  border-color: var(--safran);
+  color: var(--nuit);
 }
 
-a {
+.btn-safran:hover,
+.btn-safran:focus {
+  background-color: #efb447;
+  border-color: #efb447;
+  color: var(--nuit);
+}
+
+.btn-danger {
+  background-color: var(--brique);
+  border-color: var(--brique);
+}
+
+.btn-danger:hover,
+.btn-danger:focus {
+  background-color: #8f3120;
+  border-color: #8f3120;
+}
+
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-outline-danger {
+  background: #fff;
+  border-color: var(--ligne);
+  color: var(--encre);
+}
+
+.btn-outline-primary {
   color: var(--resto);
 }
 
-.nav-link,
-.btn-link.nav-link {
-  color: rgba(255, 255, 255, 0.85);
+.btn-outline-danger {
+  color: var(--brique);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-outline-secondary:hover,
+.btn-outline-secondary:focus {
+  background: var(--resto-clair);
+  border-color: var(--resto);
+  color: var(--resto-fonce);
+}
+
+.btn-outline-danger:hover,
+.btn-outline-danger:focus {
+  background: var(--brique-clair);
+  border-color: var(--brique);
+  color: var(--brique);
+}
+
+.btn-link {
+  color: var(--gris);
+}
+
+.card {
+  border: 1px solid var(--ligne);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+}
+
+.card-body {
+  padding: 1.5rem;
+}
+
+.card-header,
+.card-footer {
+  background: #fff;
+  border-color: var(--ligne);
+  padding: 1rem 1.5rem;
+}
+
+.card-header:first-child {
+  border-radius: var(--rayon) var(--rayon) 0 0;
+}
+
+.card-footer:last-child {
+  border-radius: 0 0 var(--rayon) var(--rayon);
+}
+
+.form-label {
+  font-weight: 600;
+}
+
+.form-control,
+.form-select {
+  border-color: #bccac3;
+  border-radius: 10px;
+  padding-top: .55rem;
+  padding-bottom: .55rem;
+  color: var(--encre);
+}
+
+.form-select-sm {
+  padding-top: .3rem;
+  padding-bottom: .3rem;
+  border-radius: 8px;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--resto);
+  box-shadow: 0 0 0 3px rgba(18, 88, 76, .18);
+}
+
+.form-control[readonly] {
+  background: var(--fond);
+}
+
+.form-check-input:checked {
+  background-color: var(--resto);
+  border-color: var(--resto);
+}
+
+.input-validation-error {
+  border-color: var(--brique);
+}
+
+/* Barre de recherche et de filtres */
+.filtres {
+  background: #fff;
+  border: 1px solid var(--ligne);
+  border-radius: var(--rayon);
+  padding: .5rem 1rem 1rem;
+  margin: 0 0 1.5rem;
+}
+
+.alert {
+  border: 0;
+  border-left: 5px solid;
+  border-radius: 10px;
+  color: var(--encre);
+}
+
+.alert-success { background: var(--resto-clair); border-color: var(--resto); }
+.alert-danger { background: var(--brique-clair); border-color: var(--brique); }
+.alert-warning { background: var(--safran-clair); border-color: var(--safran); }
+.alert-info { background: var(--bleu-clair); border-color: var(--bleu); }
+
+/* Pas de cadre rouge vide quand il n'y a pas d'erreur */
+.validation-summary-valid {
+  display: none;
+}
+
+.validation-summary-errors ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- 5. Tableaux et badges ---------- */
+.table-responsive {
+  background: #fff;
+  border: 1px solid var(--ligne);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+}
+
+.card .table-responsive {
+  border: 0;
+  box-shadow: none;
+}
+
+.table {
+  margin-bottom: 0;
+  color: var(--encre);
+  font-variant-numeric: tabular-nums;
+}
+
+.table > :not(caption) > * > * {
+  padding: .8rem 1rem;
+  border-color: var(--ligne);
+}
+
+.table > thead > tr > th {
+  background: #f7faf8;
+  color: var(--gris);
+  font-size: .87rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table > thead:not(:last-child) > tr:last-child > th {
+  border-bottom-color: var(--ligne);
+}
+
+.table .text-end {
+  white-space: nowrap;
+}
+
+.table > :not(:first-child) {
+  border-top: 0;
+}
+
+.table > tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
+.table-hover > tbody > tr:hover > * {
+  --bs-table-accent-bg: #f4f9f6;
+  color: var(--encre);
+}
+
+.table > tfoot > tr > * {
+  border-top: 2px solid var(--ligne);
+  border-bottom: 0;
+  background: #f7faf8;
+}
+
+.vide {
+  text-align: center;
+  color: var(--gris);
+  background: #fff;
+  border: 1px dashed #b5c6be;
+  border-radius: var(--rayon);
+  padding: 2.5rem 1rem;
+}
+
+.badge {
+  border-radius: 999px;
+  padding: .42em .8em;
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+.badge.bg-success { background: var(--resto-clair) !important; color: var(--resto-fonce) !important; }
+.badge.bg-danger { background: var(--brique-clair) !important; color: #8f3120 !important; }
+.badge.bg-warning { background: var(--safran-clair) !important; color: #74500b !important; }
+.badge.bg-primary { background: var(--bleu-clair) !important; color: #1f4e72 !important; }
+.badge.bg-info { background: var(--safran) !important; color: var(--nuit) !important; }
+.badge.bg-secondary { background: #e6ebe8 !important; color: #3d4b46 !important; }
+.badge.bg-dark { background: var(--nuit) !important; color: #fff !important; }
+
+/* ---------- 6. Accueil et connexion ---------- */
+.bandeau {
+  background: linear-gradient(90deg, var(--nuit) 45%, rgba(11, 47, 42, .35)), url("../img/zellige.svg");
+  background-size: auto, 120px;
+  border-radius: 20px;
+  color: #d6e5df;
+  padding: 2.25rem 2.5rem;
+  margin-bottom: 2rem;
+}
+
+.bandeau h1 {
+  color: #fff;
+  font-size: 2.3rem;
+  margin-bottom: .35rem;
+}
+
+.bandeau p {
+  margin: 0;
+}
+
+.bandeau .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: 1.4rem;
+}
+
+/* Cartes cliquables de l'espace gérant */
+.tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 1rem;
+}
+
+.tuile {
+  display: flex;
+  gap: 1rem;
+  padding: 1.35rem;
+  background: #fff;
+  border: 1px solid var(--ligne);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+  color: var(--gris);
+  text-decoration: none;
+  transition: border-color .15s, transform .15s;
+}
+
+.tuile:hover {
+  border-color: var(--resto);
+  color: var(--gris);
+  transform: translateY(-2px);
+}
+
+.tuile h5 {
+  margin-bottom: .2rem;
+}
+
+.tuile p {
+  margin: 0;
+}
+
+.tuile-icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--resto-clair);
+  color: var(--resto);
+  font-size: 1.25rem;
+}
+
+.tuile:hover .tuile-icone {
+  background: var(--safran);
+  color: var(--nuit);
+}
+
+/* Chiffres */
+.chiffre {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 100%;
+  padding: 1.25rem 1.35rem;
+  background: #fff;
+  border: 1px solid var(--ligne);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+}
+
+.chiffre strong {
+  display: block;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  color: var(--nuit);
+  font-variant-numeric: tabular-nums;
+}
+
+.chiffre span {
+  color: var(--gris);
+}
+
+.chiffre .tuile-icone {
+  color: var(--resto);
+}
+
+/* Page d'accueil du visiteur */
+.vitrine {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  align-items: center;
+  gap: 3rem;
+  min-height: calc(100vh - 190px);
+}
+
+.vitrine h1 {
+  font-size: clamp(2.6rem, 5.2vw, 4.4rem);
+  line-height: 1.08;
+  margin-bottom: 1.2rem;
+}
+
+.vitrine p {
+  font-size: 1.2rem;
+  color: var(--gris);
+  max-width: 34ch;
+  margin-bottom: 2rem;
+}
+
+.arche {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  margin: 0 auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vapeur path {
+    animation: vapeur 4s ease-in-out infinite;
+  }
+
+  .vapeur path:nth-child(2) { animation-delay: -1.3s; }
+  .vapeur path:nth-child(3) { animation-delay: -2.6s; }
+}
+
+@keyframes vapeur {
+  0%, 100% { opacity: .25; transform: translateY(6px); }
+  50% { opacity: .85; transform: translateY(-6px); }
+}
+
+/* Connexion et inscription : image à gauche, formulaire à droite */
+.connexion {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  max-width: 980px;
+  margin: 1rem auto;
+  background: #fff;
+  border: 1px solid var(--ligne);
+  border-radius: 22px;
+  box-shadow: var(--ombre);
+  overflow: hidden;
+}
+
+.connexion-image {
+  display: grid;
+  align-items: end;
+  background: var(--resto-clair);
+  padding: 2.5rem 2.5rem 0;
+}
+
+.connexion-formulaire {
+  padding: 2.75rem;
+  align-self: center;
+}
+
+/* ---------- 7. Pages particulières ---------- */
+/* Tables du restaurant, vues de dessus */
+.plan-salle {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 1rem;
+}
+
+.table-salle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .6rem;
+  text-align: center;
+  background: #fff;
+  border: 1px solid var(--ligne);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+  padding: 1.25rem 1rem;
+}
+
+.table-salle .dessin {
+  width: 116px;
+  height: 116px;
+}
+
+.table-salle .chaise { fill: var(--safran); }
+.table-salle .plateau { fill: var(--resto); }
+
+.table-salle .dessin text {
+  fill: #fff;
+  font-family: var(--titre);
+  font-size: 30px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.table-salle.inactive .chaise { fill: #c9d3ce; }
+.table-salle.inactive .plateau { fill: #85938d; }
+
+.table-salle .boutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem;
+  margin-top: auto;
+}
+
+/* Avancement d'une commande */
+.etapes {
+  display: flex;
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 1.35rem 1rem;
+  background: #fff;
+  border: 1px solid var(--ligne);
+  border-radius: var(--rayon);
+}
+
+.etapes li {
+  flex: 1;
+  position: relative;
+  text-align: center;
+  color: var(--gris);
+}
+
+.etapes li::before {
+  content: "";
+  display: block;
+  position: relative;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  margin: 0 auto .5rem;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #bccac3;
+}
+
+.etapes li + li::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  right: 50%;
+  width: 100%;
+  height: 3px;
+  background: #d3ddd8;
+}
+
+.etapes .fait::before { background: var(--resto); border-color: var(--resto); }
+.etapes li.fait::after { background: var(--resto); }
+.etapes .actuel { color: var(--nuit); font-weight: 700; }
+.etapes .actuel::before { background: var(--safran); }
+
+/* Choix sur place / à emporter */
+.choix-mode {
+  position: relative;
+  border: 2px solid var(--ligne) !important;
+  border-radius: 12px !important;
+  padding: .8rem 1rem .8rem 2.6rem !important;
+}
+
+.choix-mode label::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.choix-mode:has(:checked) {
+  border-color: var(--resto) !important;
+  background: var(--resto-clair) !important;
+}
+
+#table-lignes {
+  min-width: 760px;
+}
+
+/* Planning de la semaine */
+.semaine {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: .6rem;
+}
+
+.jour {
+  background: #fff;
+  border: 1px solid var(--ligne);
+  border-radius: 12px;
+  padding: .85rem;
+  min-height: 128px;
+}
+
+.jour h5 {
+  font-size: 1.05rem;
+  margin-bottom: .7rem;
+}
+
+.jour.aujourdhui {
+  border: 2px solid var(--safran);
+}
+
+.creneau {
+  display: block;
+  background: var(--resto);
+  color: #fff;
+  border-radius: 8px;
+  padding: .45rem .5rem;
+  margin-bottom: .35rem;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fiche : libellé au-dessus de la valeur */
+.fiche {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1.35rem 2rem;
+  margin: 0;
+}
+
+.fiche dt {
+  color: var(--gris);
+  font-weight: 500;
+}
+
+.fiche dd {
+  margin: 0;
+  font-size: 1.07rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Facture */
+.facture {
+  max-width: 760px;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid var(--ligne);
+  border-radius: 6px;
+  box-shadow: 0 10px 40px rgba(11, 47, 42, .12);
+  overflow: hidden;
+}
+
+.facture-bande {
+  height: 44px;
+  background: url("../img/zellige.svg") center / 44px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.facture-corps {
+  padding: 2.25rem 2.5rem 2.5rem;
+}
+
+.facture h2 {
+  font-size: 2.2rem;
+}
+
+.totaux {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: end;
+  gap: .4rem 2.5rem;
+  margin: 1.5rem 0 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.totaux dt {
+  font-weight: 400;
+  color: var(--gris);
+}
+
+.totaux dd {
+  margin: 0;
+}
+
+.totaux .total {
+  border-top: 2px solid var(--nuit);
+  padding-top: .6rem;
+  margin-top: .3rem;
+  color: var(--nuit);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+/* ---------- 8. Mobile et impression ---------- */
+@media (max-width: 991.98px) {
+  .page {
+    padding: 1.25rem 1rem 2.5rem;
+  }
+
+  .vitrine {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .vitrine .arche {
+    max-width: 280px;
+  }
+
+  .connexion {
+    grid-template-columns: 1fr;
+  }
+
+  .connexion-image {
+    display: none;
+  }
+
+  .connexion-formulaire {
+    padding: 1.75rem 1.25rem;
+  }
+
+  .semaine {
+    grid-template-columns: 1fr;
+  }
+
+  .jour {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    min-height: 0;
+  }
+
+  .jour h5,
+  .creneau {
+    margin: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .pied {
+    padding: 1rem;
+  }
+
+  .plan-salle {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7rem;
+  }
+
+  /* Détail des plats : tient dans la largeur du téléphone */
+  .facture .table > * > * > *,
+  .card-body > .table > * > * > * {
+    padding: .6rem .3rem;
+    font-size: .87rem;
+  }
+
+  .bandeau {
+    background-image: linear-gradient(90deg, var(--nuit) 30%, rgba(11, 47, 42, .8)), url("../img/zellige.svg");
+    padding: 1.6rem 1.35rem;
+  }
+
+  .bandeau h1 {
+    font-size: 1.85rem;
+  }
+
+  .etapes li {
+    font-size: .78rem;
+  }
+
+  .facture-corps {
+    padding: 1.5rem 1rem;
+  }
 }
 
 /* Impression de la facture : on garde seulement la facture */
 @media print {
-  header,
-  footer,
+  .barre,
+  .pied,
   .alert {
     display: none !important;
   }
 
   body {
     background: #fff;
+    padding: 0 !important;
+  }
+
+  .page {
+    padding: 0;
+  }
+
+  .facture {
+    border: 0;
+    box-shadow: none;
   }
 }

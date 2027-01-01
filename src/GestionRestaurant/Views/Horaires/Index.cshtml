@@ -3,12 +3,12 @@
     ViewData["Title"] = "Horaires";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Horaires</h2>
+<div class="entete-page">
+    <h2>Horaires</h2>
     <a asp-action="Create" class="btn btn-resto">+ Nouvel horaire</a>
 </div>
 
-<form asp-action="Index" method="get" class="row g-2 mb-3">
+<form asp-action="Index" method="get" class="row g-2 filtres">
     <div class="col-md-4">
         <select name="employeId" asp-items="ViewBag.Employes" class="form-select" aria-label="Employé">
             <option value="">Tous les employés</option>
@@ -21,34 +21,36 @@
 
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Aucun horaire trouvé.</p>
+    <div class="vide">Aucun horaire trouvé.</div>
 }
 else
 {
-    <table class="table table-hover align-middle bg-white shadow-sm">
-        <thead class="table-light">
-            <tr>
-                <th>Jour</th>
-                <th>Employé</th>
-                <th>Début</th>
-                <th>Fin</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var h in Model)
-            {
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
                 <tr>
-                    <td>@h.Jour</td>
-                    <td>@h.Employe?.NomComplet</td>
-                    <td>@h.HeureDebut.ToString(@"hh\:mm")</td>
-                    <td>@h.HeureFin.ToString(@"hh\:mm")</td>
-                    <td class="text-end text-nowrap">
-                        <a asp-action="Edit" asp-route-id="@h.IdHoraire" class="btn btn-sm btn-outline-primary">Modifier</a>
-                        <a asp-action="Delete" asp-route-id="@h.IdHoraire" class="btn btn-sm btn-outline-danger">Supprimer</a>
-                    </td>
+                    <th>Jour</th>
+                    <th>Employé</th>
+                    <th>Début</th>
+                    <th>Fin</th>
+                    <th></th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var h in Model)
+                {
+                    <tr>
+                        <td>@h.Jour</td>
+                        <td class="fw-semibold">@h.Employe?.NomComplet</td>
+                        <td>@h.HeureDebut.ToString(@"hh\:mm")</td>
+                        <td>@h.HeureFin.ToString(@"hh\:mm")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@h.IdHoraire" class="btn btn-sm btn-outline-primary">Modifier</a>
+                            <a asp-action="Delete" asp-route-id="@h.IdHoraire" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }

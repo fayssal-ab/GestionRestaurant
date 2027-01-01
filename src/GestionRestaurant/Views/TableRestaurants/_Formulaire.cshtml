@@ -1,0 +1,21 @@
+@model GestionRestaurant.Models.TableRestaurant
+@* Champs communs aux pages Ajouter et Modifier *@
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="NumeroTable" class="form-label"></label>
+        <input asp-for="NumeroTable" class="form-control" />
+        <span asp-validation-for="NumeroTable" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Capacite" class="form-label">Nombre de places</label>
+        <input asp-for="Capacite" class="form-control" />
+        <span asp-validation-for="Capacite" class="text-danger small"></span>
+    </div>
+</div>
+<div class="form-check mb-4">
+    <input asp-for="EstActive" class="form-check-input" />
+    <label asp-for="EstActive" class="form-check-label">Table active (les clients peuvent la réserver)</label>
+</div>

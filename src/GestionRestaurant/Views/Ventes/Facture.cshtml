@@ -8,21 +8,22 @@
 
 <partial name="_Messages" />
 
-<div class="card shadow-sm col-lg-8 mx-auto">
-    <div class="card-body p-4">
-        <div class="d-flex justify-content-between mb-4">
+<article class="facture">
+    <div class="facture-bande"></div>
+    <div class="facture-corps">
+        <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
             <div>
                 <h2 class="mb-0">Le Restaurant</h2>
                 <div class="text-muted">Facture n° @facture.IdFacture</div>
             </div>
-            <div class="text-end">
+            <div class="text-sm-end">
                 <div>@facture.DateFacture.ToString("dd/MM/yyyy HH:mm")</div>
                 <div>Commande #@commande.IdCommande</div>
                 <div>@CommandeService.LibelleMode(commande.ModeCommande) @(commande.TableRestaurant != null ? $"(table {commande.TableRestaurant.NumeroTable})" : "")</div>
             </div>
         </div>
 
-        <p>
+        <p class="mb-4">
             Client : <strong>@commande.Client?.NomComplet</strong>
             @if (commande.Serveur != null)
             {
@@ -32,23 +33,26 @@
 
         <partial name="_Lignes" model="commande" />
 
-        <dl class="row justify-content-end text-end mb-0">
+        <dl class="totaux">
             @if (facture.Remise > 0)
             {
-                <dt class="col-8">Remise (@facture.Remise.ToString("0.##") %)</dt>
-                <dd class="col-4">-@((Model.MontantTotal - facture.MontantTTC).ToString("0.00")) DH</dd>
+                <dt>Remise (@facture.Remise.ToString("0.##") %)</dt>
+                <dd>-@((Model.MontantTotal - facture.MontantTTC).ToString("0.00")) DH</dd>
             }
-            <dt class="col-8">Montant HT</dt>
-            <dd class="col-4">@facture.MontantHT.ToString("0.00") DH</dd>
-            <dt class="col-8">TVA (@((VenteService.TauxTva * 100).ToString("0")) %)</dt>
-            <dd class="col-4">@((facture.MontantTTC - facture.MontantHT).ToString("0.00")) DH</dd>
-            <dt class="col-8 fs-5">Total à payer TTC</dt>
-            <dd class="col-4 fs-5 fw-bold">@facture.MontantTTC.ToString("0.00") DH</dd>
+            <dt>Montant HT</dt>
+            <dd>@facture.MontantHT.ToString("0.00") DH</dd>
+            <dt>TVA (@((VenteService.TauxTva * 100).ToString("0")) %)</dt>
+            <dd>@((facture.MontantTTC - facture.MontantHT).ToString("0.00")) DH</dd>
+            <dt class="total">Total à payer TTC</dt>
+            <dd class="total">@facture.MontantTTC.ToString("0.00") DH</dd>
         </dl>
     </div>
-</div>
+</article>
 
-<div class="text-center mt-3 d-print-none">
-    <button type="button" class="btn btn-resto" onclick="window.print()">Imprimer</button>
+<div class="text-center mt-4 d-print-none">
+    <button type="button" class="btn btn-resto" onclick="window.print()">
+        <svg class="ico" aria-hidden="true"><use href="#i-imprimer" /></svg>
+        Imprimer
+    </button>
     <a asp-action="@(User.IsInRole("Gerant") ? "Index" : "AEncaisser")" class="btn btn-link">Retour</a>
 </div>

@@ -4,7 +4,7 @@
     ViewData["Title"] = "Passer une commande";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="entete-page">
     <div>
         <h2>Passer une commande</h2>
         <p class="text-muted mb-0">Choisissez le mode (sur place ou à emporter), vos plats et vos personnalisations.</p>
@@ -13,8 +13,6 @@
         Retour
     </a>
 </div>
-
-<hr />
 
 <form asp-action="Create" method="post">
     <partial name="_Formulaire" model="Model" />

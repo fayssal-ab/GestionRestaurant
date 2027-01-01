@@ -1,49 +1,38 @@
 @model IEnumerable<GestionRestaurant.Models.TableRestaurant>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Tables";
 }
 
-<h1>Index</h1>
+<div class="entete-page">
+    <h2>Tables</h2>
+    <a asp-action="Create" class="btn btn-resto">+ Nouvelle table</a>
+</div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.NumeroTable)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Capacite)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.EstActive)
-            </th>
-         
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.NumeroTable)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Capacite)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.EstActive)
-            </td>
-           
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.IdTable">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.IdTable">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.IdTable">Delete</a>
-            </td>
-        </tr>
+@if (!Model.Any())
+{
+    <div class="vide">Aucune table pour le moment.</div>
 }
-    </tbody>
-</table>
+
+<div class="plan-salle">
+    @foreach (var item in Model)
+    {
+        <div class="table-salle @(item.EstActive ? "" : "inactive")">
+            <partial name="_TableRonde" model="item" />
+            <div>@item.Capacite personnes</div>
+            @if (item.EstActive)
+            {
+                <span class="badge bg-success">Active</span>
+            }
+            else
+            {
+                <span class="badge bg-secondary">Inactive</span>
+            }
+            <div class="boutons">
+                <a asp-action="Details" asp-route-id="@item.IdTable" class="btn btn-sm btn-outline-secondary">Voir</a>
+                <a asp-action="Edit" asp-route-id="@item.IdTable" class="btn btn-sm btn-outline-primary">Modifier</a>
+                <a asp-action="Delete" asp-route-id="@item.IdTable" class="btn btn-sm btn-outline-danger">Supprimer</a>
+            </div>
+        </div>
+    }
+</div>

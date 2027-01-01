@@ -2,66 +2,73 @@
 @{
     ViewData["Title"] = "Mon planning";
     List<Horaire> horaires = ViewBag.Horaires;
+    // DayOfWeek commence le dimanche (0), JourSemaine commence le lundi (1)
+    int numeroJour = (int)DateTime.Today.DayOfWeek;
+    var aujourdhui = (JourSemaine)(numeroJour == 0 ? 7 : numeroJour);
 }
 
 <h2 class="mb-4">Mon planning</h2>
 
-<h4>Mes horaires</h4>
+<h4 class="mb-3">Mes horaires</h4>
 @if (horaires.Count == 0)
 {
-    <p class="text-muted">Aucun horaire pour le moment.</p>
+    <div class="vide">Aucun horaire pour le moment.</div>
 }
 else
 {
-    <table class="table bg-white shadow-sm mb-4">
-        <thead class="table-light">
-            <tr><th>Jour</th><th>Début</th><th>Fin</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var h in horaires)
-            {
-                <tr>
-                    <td>@h.Jour</td>
-                    <td>@h.HeureDebut.ToString(@"hh\:mm")</td>
-                    <td>@h.HeureFin.ToString(@"hh\:mm")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="semaine">
+        @foreach (var jour in Enum.GetValues<JourSemaine>())
+        {
+            var duJour = horaires.Where(h => h.Jour == jour).ToList();
+            <div class="jour @(jour == aujourdhui ? "aujourdhui" : "")">
+                <h5>@jour</h5>
+                @foreach (var h in duJour)
+                {
+                    <span class="creneau">@h.HeureDebut.ToString(@"hh\:mm") à @h.HeureFin.ToString(@"hh\:mm")</span>
+                }
+                @if (duJour.Count == 0)
+                {
+                    <span class="text-muted">Repos</span>
+                }
+            </div>
+        }
+    </div>
 }
 
-<h4>Mes tâches</h4>
+<h4 class="titre-section">Mes tâches</h4>
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Aucune tâche pour le moment.</p>
+    <div class="vide">Aucune tâche pour le moment.</div>
 }
 else
 {
-    <table class="table align-middle bg-white shadow-sm">
-        <thead class="table-light">
-            <tr><th>Description</th><th>Début</th><th>Fin</th><th>Statut</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var t in Model)
-            {
-                <tr>
-                    <td>@t.Description</td>
-                    <td>@t.DateDebut.ToString("dd/MM/yyyy")</td>
-                    <td>@t.DateFin.ToString("dd/MM/yyyy")</td>
-                    <td>
-                        <form asp-action="ChangerStatut" method="post" class="d-flex gap-2">
-                            <input type="hidden" name="id" value="@t.IdTache" />
-                            <select name="statut" class="form-select form-select-sm w-auto" aria-label="Statut">
-                                @foreach (var s in Enum.GetValues<StatutTache>())
-                                {
-                                    <option value="@s" selected="@(s == t.Statut)"><partial name="_StatutTache" model="s" /></option>
-                                }
-                            </select>
-                            <button type="submit" class="btn btn-sm btn-outline-primary">Mettre à jour</button>
-                        </form>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Description</th><th>Début</th><th>Fin</th><th>Statut</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@t.Description</td>
+                        <td>@t.DateDebut.ToString("dd/MM/yyyy")</td>
+                        <td>@t.DateFin.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <form asp-action="ChangerStatut" method="post" class="d-flex gap-2">
+                                <input type="hidden" name="id" value="@t.IdTache" />
+                                <select name="statut" class="form-select form-select-sm w-auto" aria-label="Statut">
+                                    @foreach (var s in Enum.GetValues<StatutTache>())
+                                    {
+                                        <option value="@s" selected="@(s == t.Statut)"><partial name="_StatutTache" model="s" /></option>
+                                    }
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Mettre à jour</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }

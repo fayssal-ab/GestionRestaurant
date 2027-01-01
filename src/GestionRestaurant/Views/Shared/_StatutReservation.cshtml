@@ -1,0 +1,13 @@
+@model GestionRestaurant.Models.StatutReservation
+@if (Model == StatutReservation.Confirmee)
+{
+    <span class="badge bg-success">Confirmée</span>
+}
+else if (Model == StatutReservation.Annulee)
+{
+    <span class="badge bg-danger">Annulée</span>
+}
+else
+{
+    <span class="badge bg-warning">En attente</span>
+}

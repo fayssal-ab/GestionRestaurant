@@ -14,8 +14,8 @@
 <div class="row g-3 mb-4">
     <div class="col-md-6">
         <label class="form-label fw-semibold">Mode de commande</label>
-        <div class="d-flex gap-3">
-            <div class="form-check border rounded px-3 py-2 flex-fill bg-white">
+        <div class="d-flex flex-wrap gap-3">
+            <div class="form-check choix-mode flex-fill bg-white">
                 <input class="form-check-input mode-radio"
                        type="radio"
                        name="ModeCommande"
@@ -27,7 +27,7 @@
                 </label>
                 <div class="small text-muted">Service à table au restaurant</div>
             </div>
-            <div class="form-check border rounded px-3 py-2 flex-fill bg-white">
+            <div class="form-check choix-mode flex-fill bg-white">
                 <input class="form-check-input mode-radio"
                        type="radio"
                        name="ModeCommande"
@@ -77,8 +77,8 @@
     }
 </div>
 
-<div class="card shadow-sm mb-4">
-    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">Plats et personnalisation</h5>
         <button type="button" id="btn-ajouter-ligne" class="btn btn-sm btn-resto">
             + Ajouter un plat
@@ -93,7 +93,7 @@
         {
             <div class="table-responsive">
                 <table class="table align-middle mb-0" id="table-lignes">
-                    <thead class="table-light">
+                    <thead>
                         <tr>
                             <th style="width: 32%;">Plat</th>
                             <th style="width: 14%;">Quantité</th>
@@ -162,7 +162,7 @@
                         }
                     </tbody>
                     <tfoot>
-                        <tr class="table-light">
+                        <tr>
                             <td colspan="4" class="text-end fw-bold fs-5">Total estimé :</td>
                             <td class="text-end fw-bold fs-5 text-nowrap">
                                 <span id="total-commande">0.00</span> DH

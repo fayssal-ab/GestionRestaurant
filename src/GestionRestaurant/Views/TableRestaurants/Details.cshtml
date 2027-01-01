@@ -1,45 +1,25 @@
 @model GestionRestaurant.Models.TableRestaurant
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = $"Table {Model.NumeroTable}";
 }
 
-<h1>Details</h1>
+<h2 class="mb-4">Table @Model.NumeroTable</h2>
 
-<div>
-    <h4>TableRestaurant</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NumeroTable)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NumeroTable)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Capacite)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Capacite)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.EstActive)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.EstActive)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Reservations)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Reservations)
-        </dd>
-    </dl>
+<div class="table-salle col-md-5 col-lg-4 @(Model.EstActive ? "" : "inactive")">
+    <partial name="_TableRonde" model="Model" />
+    <div>@Model.Capacite personnes</div>
+    @if (Model.EstActive)
+    {
+        <span class="badge bg-success">Active</span>
+    }
+    else
+    {
+        <span class="badge bg-secondary">Inactive</span>
+    }
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.IdTable">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+
+<div class="mt-3">
+    <a asp-action="Edit" asp-route-id="@Model.IdTable" class="btn btn-resto">Modifier</a>
+    <a asp-action="Index" class="btn btn-link">Retour à la liste</a>
 </div>

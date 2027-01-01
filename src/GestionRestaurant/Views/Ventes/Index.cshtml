@@ -5,12 +5,33 @@
     double encaisse = Model.Sum(v => v.Facture?.MontantTTC ?? 0);
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Ventes</h2>
+<div class="entete-page">
+    <h2>Ventes</h2>
     <a asp-action="AEncaisser" class="btn btn-resto">Commandes à encaisser</a>
 </div>
 
-<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="chiffre">
+            <span class="tuile-icone"><svg class="ico" aria-hidden="true"><use href="#i-argent" /></svg></span>
+            <div><strong>@encaisse.ToString("0.00") DH</strong><span>Montant encaissé</span></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="chiffre">
+            <span class="tuile-icone"><svg class="ico" aria-hidden="true"><use href="#i-ventes" /></svg></span>
+            <div><strong>@Model.Count</strong><span>Nombre de ventes</span></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="chiffre">
+            <span class="tuile-icone"><svg class="ico" aria-hidden="true"><use href="#i-remise" /></svg></span>
+            <div><strong>@((brut - encaisse).ToString("0.00")) DH</strong><span>Remises accordées</span></div>
+        </div>
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end filtres">
     <div class="col-auto">
         <label for="du" class="form-label">Du</label>
         <input type="date" id="du" name="du" value="@ViewBag.Du" class="form-control" />
@@ -20,41 +41,20 @@
         <input type="date" id="au" name="au" value="@ViewBag.Au" class="form-control" />
     </div>
     <div class="col-auto">
-        <button type="submit" class="btn btn-outline-secondary">Filtrer</button>
+        <button type="submit" class="btn btn-outline-primary">Filtrer</button>
         <a asp-action="Index" class="btn btn-link">Tout afficher</a>
     </div>
 </form>
 
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card shadow-sm"><div class="card-body">
-            <div class="text-muted">Nombre de ventes</div>
-            <div class="fs-3 fw-bold">@Model.Count</div>
-        </div></div>
-    </div>
-    <div class="col-md-4">
-        <div class="card shadow-sm"><div class="card-body">
-            <div class="text-muted">Montant encaissé</div>
-            <div class="fs-3 fw-bold">@encaisse.ToString("0.00") DH</div>
-        </div></div>
-    </div>
-    <div class="col-md-4">
-        <div class="card shadow-sm"><div class="card-body">
-            <div class="text-muted">Remises accordées</div>
-            <div class="fs-3 fw-bold">@((brut - encaisse).ToString("0.00")) DH</div>
-        </div></div>
-    </div>
-</div>
-
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Aucune vente trouvée.</p>
+    <div class="vide">Aucune vente trouvée.</div>
 }
 else
 {
     <div class="table-responsive">
-        <table class="table table-hover align-middle bg-white shadow-sm">
-            <thead class="table-light">
+        <table class="table table-hover align-middle">
+            <thead>
                 <tr>
                     <th>Facture</th>
                     <th>Date</th>
@@ -70,14 +70,14 @@ else
                 @foreach (var v in Model)
                 {
                     <tr>
-                        <td>N° @v.Facture?.IdFacture</td>
-                        <td>@v.DateVente.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="fw-semibold text-nowrap">N° @v.Facture?.IdFacture</td>
+                        <td class="text-nowrap">@v.DateVente.ToString("dd/MM/yyyy HH:mm")</td>
                         <td>#@v.CommandeId</td>
                         <td>@v.Commande?.Client?.NomComplet</td>
-                        <td class="text-end">@v.MontantTotal.ToString("0.00") DH</td>
-                        <td class="text-end">@v.Facture?.Remise.ToString("0.##") %</td>
-                        <td class="text-end fw-bold">@v.Facture?.MontantTTC.ToString("0.00") DH</td>
-                        <td class="text-end"><a asp-action="Facture" asp-route-id="@v.IdVente" class="btn btn-sm btn-outline-secondary">Facture</a></td>
+                        <td class="text-end text-nowrap">@v.MontantTotal.ToString("0.00") DH</td>
+                        <td class="text-end text-nowrap">@v.Facture?.Remise.ToString("0.##") %</td>
+                        <td class="text-end text-nowrap fw-bold">@v.Facture?.MontantTTC.ToString("0.00") DH</td>
+                        <td class="text-end"><a asp-action="Facture" asp-route-id="@v.IdVente" class="btn btn-sm btn-outline-primary">Facture</a></td>
                     </tr>
                 }
             </tbody>

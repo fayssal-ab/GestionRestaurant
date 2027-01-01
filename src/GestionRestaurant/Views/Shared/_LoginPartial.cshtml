@@ -1,26 +1,37 @@
 @using System.Security.Claims
-<ul class="navbar-nav">
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <li class="nav-item">
-            <a class="nav-link" asp-controller="Account" asp-action="Profil">
-                @User.Identity.Name
-                <span class="badge bg-light text-dark ms-1">@User.FindFirstValue(ClaimTypes.Role)</span>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    var nom = User.Identity.Name ?? "";
+    var initiales = string.Concat(nom.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(m => char.ToUpper(m[0])));
+    var role = User.FindFirstValue(ClaimTypes.Role);
+
+    <div class="compte">
+        <a class="lien" asp-controller="Account" asp-action="Profil">
+            <span class="avatar" aria-hidden="true">@initiales</span>
+            <span>
+                @nom
+                <span class="role">@(role == "Gerant" ? "Gérant" : role)</span>
+            </span>
+        </a>
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            <button type="submit" class="lien">
+                <svg class="ico" aria-hidden="true"><use href="#i-sortie" /></svg>
+                Déconnexion
+            </button>
+        </form>
+    </div>
+}
+else
+{
+    <ul class="liens">
+        <li>
+            <a class="lien" asp-controller="Account" asp-action="Register">
+                <svg class="ico" aria-hidden="true"><use href="#i-compte" /></svg>
+                Inscription
             </a>
         </li>
-        <li class="nav-item">
-            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                <button type="submit" class="btn btn-link nav-link">Déconnexion</button>
-            </form>
+        <li>
+            <a class="btn btn-safran" asp-controller="Account" asp-action="Login">Connexion</a>
         </li>
-    }
-    else
-    {
-        <li class="nav-item">
-            <a class="nav-link" asp-controller="Account" asp-action="Register">Inscription</a>
-        </li>
-        <li class="nav-item">
-            <a class="btn btn-outline-light btn-sm mt-1 ms-md-2" asp-controller="Account" asp-action="Login">Connexion</a>
-        </li>
-    }
-</ul>
+    </ul>
+}

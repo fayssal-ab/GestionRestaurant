@@ -4,14 +4,14 @@
     ViewData["Title"] = "Employés";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Employés</h2>
+<div class="entete-page">
+    <h2>Employés</h2>
     <a asp-action="Create" class="btn btn-resto">+ Nouvel employé</a>
 </div>
 
 <partial name="_Messages" />
 
-<form asp-action="Index" method="get" class="row g-2 mb-3">
+<form asp-action="Index" method="get" class="row g-2 filtres">
     <div class="col-md-5">
         <input type="text" name="recherche" value="@ViewBag.Recherche" class="form-control" placeholder="Rechercher par nom ou email" />
     </div>
@@ -22,50 +22,57 @@
 
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Aucun employé trouvé.</p>
+    <div class="vide">Aucun employé trouvé.</div>
 }
 else
 {
-    <table class="table table-hover align-middle bg-white shadow-sm">
-        <thead class="table-light">
-            <tr>
-                <th>Nom</th>
-                <th>Email</th>
-                <th>Compte</th>
-                <th>Type</th>
-                <th>Rôle</th>
-                <th>Embauché le</th>
-                <th class="text-end">Salaire</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var e in Model)
-            {
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
                 <tr>
-                    <td>@e.NomComplet</td>
-                    <td>@e.Email</td>
-                    <td>
-                        @if (e.EmailConfirme)
-                        {
-                            <span class="badge bg-success">Activé</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-warning text-dark">En attente</span>
-                        }
-                    </td>
-                    <td><span class="badge bg-secondary">@AuthService.TypeDe(e)</span></td>
-                    <td>@e.Role?.Nom</td>
-                    <td>@e.DateEmbauche.ToString("dd/MM/yyyy")</td>
-                    <td class="text-end">@e.Salaire.ToString("0.00") DH</td>
-                    <td class="text-end text-nowrap">
-                        <a asp-action="Details" asp-route-id="@e.IdUtilisateur" class="btn btn-sm btn-outline-secondary">Voir</a>
-                        <a asp-action="Edit" asp-route-id="@e.IdUtilisateur" class="btn btn-sm btn-outline-primary">Modifier</a>
-                        <a asp-action="Delete" asp-route-id="@e.IdUtilisateur" class="btn btn-sm btn-outline-danger">Supprimer</a>
-                    </td>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Compte</th>
+                    <th>Type</th>
+                    <th>Rôle</th>
+                    <th>Embauché le</th>
+                    <th class="text-end">Salaire</th>
+                    <th></th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2 fw-semibold">
+                                <span class="avatar" aria-hidden="true">@(e.Prenom.FirstOrDefault())@(e.Nom.FirstOrDefault())</span>
+                                @e.NomComplet
+                            </div>
+                        </td>
+                        <td>@e.Email</td>
+                        <td>
+                            @if (e.EmailConfirme)
+                            {
+                                <span class="badge bg-success">Activé</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">En attente</span>
+                            }
+                        </td>
+                        <td><span class="badge bg-secondary">@AuthService.TypeDe(e)</span></td>
+                        <td>@e.Role?.Nom</td>
+                        <td>@e.DateEmbauche.ToString("dd/MM/yyyy")</td>
+                        <td class="text-end text-nowrap">@e.Salaire.ToString("0.00") DH</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@e.IdUtilisateur" class="btn btn-sm btn-outline-secondary">Voir</a>
+                            <a asp-action="Edit" asp-route-id="@e.IdUtilisateur" class="btn btn-sm btn-outline-primary">Modifier</a>
+                            <a asp-action="Delete" asp-route-id="@e.IdUtilisateur" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }

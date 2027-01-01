@@ -4,12 +4,12 @@
     StatutTache? statut = ViewBag.Statut;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Tâches</h2>
+<div class="entete-page">
+    <h2>Tâches</h2>
     <a asp-action="Create" class="btn btn-resto">+ Nouvelle tâche</a>
 </div>
 
-<form asp-action="Index" method="get" class="row g-2 mb-3">
+<form asp-action="Index" method="get" class="row g-2 filtres">
     <div class="col-md-4">
         <select name="employeId" asp-items="ViewBag.Employes" class="form-select" aria-label="Employé">
             <option value="">Tous les employés</option>
@@ -31,36 +31,38 @@
 
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Aucune tâche trouvée.</p>
+    <div class="vide">Aucune tâche trouvée.</div>
 }
 else
 {
-    <table class="table table-hover align-middle bg-white shadow-sm">
-        <thead class="table-light">
-            <tr>
-                <th>Description</th>
-                <th>Employé</th>
-                <th>Début</th>
-                <th>Fin</th>
-                <th>Statut</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var t in Model)
-            {
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
                 <tr>
-                    <td>@t.Description</td>
-                    <td>@t.Employe?.NomComplet</td>
-                    <td>@t.DateDebut.ToString("dd/MM/yyyy")</td>
-                    <td>@t.DateFin.ToString("dd/MM/yyyy")</td>
-                    <td><partial name="_StatutTache" model="t.Statut" /></td>
-                    <td class="text-end text-nowrap">
-                        <a asp-action="Edit" asp-route-id="@t.IdTache" class="btn btn-sm btn-outline-primary">Modifier</a>
-                        <a asp-action="Delete" asp-route-id="@t.IdTache" class="btn btn-sm btn-outline-danger">Supprimer</a>
-                    </td>
+                    <th>Description</th>
+                    <th>Employé</th>
+                    <th>Début</th>
+                    <th>Fin</th>
+                    <th>Statut</th>
+                    <th></th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@t.Description</td>
+                        <td>@t.Employe?.NomComplet</td>
+                        <td>@t.DateDebut.ToString("dd/MM/yyyy")</td>
+                        <td>@t.DateFin.ToString("dd/MM/yyyy")</td>
+                        <td><span class="badge @(t.Statut == StatutTache.AFaire ? "bg-secondary" : t.Statut == StatutTache.EnCours ? "bg-warning" : "bg-success")"><partial name="_StatutTache" model="t.Statut" /></span></td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@t.IdTache" class="btn btn-sm btn-outline-primary">Modifier</a>
+                            <a asp-action="Delete" asp-route-id="@t.IdTache" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }
