@@ -1,27 +1,42 @@
-@model GestionRestaurant.Models.Role
+@model Role
 @{
+    bool utilise = Model.Employes.Any();
     ViewData["Title"] = "Supprimer le rôle";
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/comptes.css" asp-append-version="true" /> }
 
-<h2 class="mb-3">Supprimer le rôle</h2>
-
-<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-@if (Model.Employes.Any())
-{
-    <div class="alert alert-info">
-        Ce rôle est utilisé par @Model.Employes.Count employé(s). Changez d'abord leur rôle.
+<div class="bloc-etroit">
+    <a asp-action="Index" class="retour"><i class="bi bi-arrow-left" aria-hidden="true"></i>Rôles</a>
+    <div class="page-tete">
+        <div>
+            <h1>@(utilise ? $"Le rôle {Model.Nom} est utilisé" : $"Supprimer le rôle {Model.Nom} ?")</h1>
+        </div>
     </div>
-    <a asp-action="Index" class="btn btn-link">Retour</a>
-}
-else
-{
-    <div class="alert alert-warning">
-        Voulez-vous vraiment supprimer le rôle <strong>@Model.Nom</strong> ?
-    </div>
-    <form asp-action="Delete" method="post">
-        <input type="hidden" name="id" value="@Model.IdRole" />
-        <button type="submit" class="btn btn-danger">Oui, supprimer</button>
-        <a asp-action="Index" class="btn btn-link">Annuler</a>
-    </form>
-}
+
+    <div asp-validation-summary="ModelOnly" role="alert"></div>
+
+    @if (utilise)
+    {
+        <div class="bloc">
+            <p>Il ne peut pas être supprimé tant que des employés l'occupent. Choisissez d'abord un autre rôle pour&nbsp;:</p>
+            <ul class="noms">
+                @foreach (var e in Model.Employes.OrderBy(e => e.Nom))
+                {
+                    <li><a asp-controller="Employes" asp-action="Edit" asp-route-id="@e.IdUtilisateur">@e.NomComplet</a></li>
+                }
+            </ul>
+        </div>
+        <div class="form-actions">
+            <a asp-action="Index" class="btn btn-contour">Retour aux rôles</a>
+        </div>
+    }
+    else
+    {
+        <p>Le rôle sera supprimé définitivement. Aucun employé ne l'utilise.</p>
+        <form asp-action="Delete" method="post" class="form-actions">
+            <input type="hidden" name="id" value="@Model.IdRole" />
+            <button type="submit" class="btn btn-danger">Supprimer</button>
+            <a asp-action="Index" class="btn btn-discret">Annuler</a>
+        </form>
+    }
+</div>

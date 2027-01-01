@@ -1,0 +1,10 @@
+@* Informations d'une table, communes à Details et Delete *@
+@model TableRestaurant
+<dl class="fiche">
+    <dt>Numéro</dt>
+    <dd>@Model.NumeroTable</dd>
+    <dt>Nombre de places</dt>
+    <dd>@Model.Capacite</dd>
+    <dt>État</dt>
+    <dd><partial name="_Etat" model="Model.EstActive" /></dd>
+</dl>

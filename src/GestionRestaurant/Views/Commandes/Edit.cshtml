@@ -1,28 +1,30 @@
-@model GestionRestaurant.ViewModels.CommandeFormViewModel
-
+@using GestionRestaurant.Services
+@model CommandeFormViewModel
 @{
     ViewData["Title"] = $"Modifier la commande #{Model.IdCommande}";
+    // À l'ouverture, le statut du modèle est celui de la base : servie ou annulée = plus modifiable
+    bool cloturee = Context.Request.Method == "GET" && (Model.Statut is StatutCommande.Servie or StatutCommande.Annulee);
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/commandes.css" asp-append-version="true" /> }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<a asp-action="Details" asp-route-id="@Model.IdCommande" class="retour"><i class="bi bi-arrow-left" aria-hidden="true"></i>Commande #@Model.IdCommande</a>
+<div class="page-tete">
     <div>
-        <h2>Modifier la commande #@Model.IdCommande</h2>
-        <p class="text-muted mb-0">Mettez à jour le mode, les plats, la personnalisation ou le statut.</p>
+        <h1>Modifier la commande #@Model.IdCommande</h1>
     </div>
-    <a asp-action="Index" class="btn btn-outline-secondary">Retour</a>
 </div>
 
-<hr />
-
-<form asp-action="Edit" asp-route-id="@Model.IdCommande" method="post">
-    <input type="hidden" asp-for="IdCommande" />
-    <partial name="_Formulaire" model="Model" />
-
-    <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-resto btn-lg">Enregistrer les modifications</button>
-        <a asp-action="Details" asp-route-id="@Model.IdCommande" class="btn btn-outline-secondary btn-lg">Annuler</a>
-    </div>
-</form>
+@if (cloturee)
+{
+    <partial name="_EtatVide" model='new EtatVide("bi-lock", "Cette commande est clôturée", $"Statut : {CommandeService.LibelleStatut(Model.Statut)}. Elle ne peut plus être modifiée.", Url.Action("Details", new { id = Model.IdCommande }), "Voir la commande")' />
+}
+else
+{
+    <form asp-action="Edit" asp-route-id="@Model.IdCommande" method="post" id="form-commande">
+        <input type="hidden" asp-for="IdCommande" />
+        <partial name="_Formulaire" model="Model" />
+    </form>
+}
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

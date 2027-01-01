@@ -1,0 +1,16 @@
+@* Une seule modale pour toute l'application, pilotée par site.js.
+   Usage : <form ... data-confirmer="Texte" data-confirmer-titre="Titre" data-confirmer-action="Supprimer"> *@
+<div class="modal fade" id="modale-confirmation" tabindex="-1" aria-labelledby="modale-titre" aria-describedby="modale-texte" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body">
+                <h2 class="h4" id="modale-titre"></h2>
+                <p class="mb-0" id="modale-texte"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-contour" data-bs-dismiss="modal">Retour</button>
+                <button type="button" class="btn btn-danger" id="modale-valider"></button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -4,6 +4,14 @@ Projet .NET : **ASP.NET Core MVC (.NET 8) + Entity Framework Core + SQL Server**
 
 **Objectif :** assurer une gestion efficace pour offrir une expérience culinaire de qualité tout en maintenant la rentabilité du restaurant.
 
+## Aperçu
+
+![Accueil du site](docs/captures/accueil-visiteur.webp)
+
+| Espace client | La carte |
+| --- | --- |
+| ![Espace client avec le suivi de commande](docs/captures/espace-client.webp) | ![Carte des plats en photos](docs/captures/carte.webp) |
+
 ## Équipe
 
 Fayssal Abaibat · Walid Anadif · Aymane Rabi · Ismail El Idrissi · Ilyass El Harrak
@@ -135,7 +143,23 @@ dotnet run --project src/GestionRestaurant   # crée la base automatiquement
 dotnet test                                  # lance les tests
 ```
 
-Un gérant est créé au premier lancement : **gerant@restaurant.ma** / **Gerant@123**.
+### Comptes pour tester
+
+Au premier lancement, la base contient les plats et un seul compte, le gérant : **gerant@restaurant.ma** / **Gerant@123**.
+Chacun a sa propre base, il faut donc créer le reste une fois sur son poste :
+
+1. Se connecter avec le gérant.
+2. **Tables** > Ajouter une table (2 ou 3). Sans table, on ne peut ni réserver ni commander sur place.
+3. **Employés** > Ajouter un employé, type **Serveur**, par exemple `serveur@restaurant.ma`.
+4. Se déconnecter, puis **Créer un compte** : tout compte créé ici est un compte client.
+
+Pour voir le suivi de commande, ouvrir deux navigateurs : le client passe une commande, le serveur change son statut, et l'accueil du client se met à jour en 20 secondes au plus.
+
+| Rôle | Accès |
+| --- | --- |
+| Client | Commander, réserver, suivre ses commandes et ses réservations |
+| Serveur | Commandes et réservations |
+| Gérant | Commandes, tables, employés, rôles |
 
 ### Structure
 
@@ -148,8 +172,16 @@ src/GestionRestaurant/
   Controllers/   Les contrôleurs
   Views/         Les pages
   Migrations/    Historique de la base
+  wwwroot/       Interface : css/site.css (commun), css/pages/ (par page), js/, img/, fonts/
 tests/GestionRestaurant.Tests/   Tests xUnit (base en mémoire : TestDb.Creer())
 ```
+
+### Interface
+
+- Couleurs, espacements, polices et composants communs (boutons, cartes, tableaux, formulaires) : `wwwroot/css/site.css`. Réutilisez-les dans vos nouvelles pages.
+- Éléments partagés dans `Views/Shared/` : `_Statut` (badge), `_EtatVide` (liste vide), `_Messages`, `_ModaleConfirmation`.
+- La photo d'un plat est choisie d'après son nom dans `Views/Shared/Affichage.cs`. Un plat non reconnu affiche un dessin.
+- Crédits et licences : `wwwroot/img/accueil/CREDITS.md` et `wwwroot/fonts/LISEZMOI.md`.
 
 ### Ajouter vos tables
 

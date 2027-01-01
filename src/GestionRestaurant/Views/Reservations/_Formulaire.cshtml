@@ -1,0 +1,106 @@
+@* Champs communs à Create et Edit. L'heure n'est demandée qu'une fois :
+   DateHeure (champ caché) est rempli par reservations-form.js avec la date et l'heure de début. *@
+@model Reservation
+@{
+    bool edition = Model != null && Model.IdReservation != 0;
+
+    // Le contrôleur fournit seulement le numéro des tables actives, sans ordre
+    var listeTables = (SelectList)ViewBag.TableRestaurantId;
+    var tables = listeTables.OrderBy(t => int.Parse(t.Text)).ToList();
+    bool tableIndisponible = listeTables.SelectedValue is int choisie && choisie > 0 && !tables.Any(t => t.Selected);
+    var clients = (ViewBag.ClientId as SelectList)?.OrderBy(c => c.Text);
+
+    // Pas de 01/01/0001 sur un nouveau formulaire
+    string jour = Model == null || Model.DateHeure == default ? "" : Model.DateHeure.ToString("yyyy-MM-dd");
+    bool datePassee = edition && ViewData.ModelState.IsValid && Model!.DateHeure.Date < DateTime.Today;
+    var statuts = Enum.GetValues<StatutReservation>()
+        .Select(s => new SelectListItem(Affichage.Libelle(s), s.ToString()));
+}
+<div asp-validation-summary="ModelOnly"></div>
+
+@if (datePassee)
+{
+    <p class="avis"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Cette réservation est passée. Pour l'enregistrer, choisissez une nouvelle date.</span></p>
+}
+
+<input asp-for="DateHeure" type="hidden" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+
+<div class="champs-reservation">
+    @if (User.IsInRole("Serveur"))
+    {
+        <div class="pleine">
+            <label asp-for="ClientId" class="form-label">Client</label>
+            <select asp-for="ClientId" asp-items="clients" class="form-select" data-val-required="Choisissez un client.">
+                <option value="">Choisir un client</option>
+            </select>
+            <span asp-validation-for="ClientId"></span>
+        </div>
+    }
+
+    <div class="champ-date">
+        <label for="Jour" class="form-label">Date</label>
+        <input type="date" id="Jour" name="Jour" value="@jour" min="@DateTime.Today.ToString("yyyy-MM-dd")"
+               class="form-control" aria-describedby="erreur-jour erreur-date"
+               data-val="true" data-val-required="Choisissez une date."
+               data-msg-min="La date ne peut pas être dans le passé." data-msg-date="Cette date n'est pas valide." />
+        <span id="erreur-jour" data-valmsg-for="Jour" data-valmsg-replace="true"></span>
+        <span id="erreur-date" asp-validation-for="DateHeure"></span>
+    </div>
+
+    <div>
+        <label asp-for="HeureDebut" class="form-label"></label>
+        <input asp-for="HeureDebut" type="time" asp-format="{0:hh\:mm}" class="form-control" />
+        <span asp-validation-for="HeureDebut"></span>
+    </div>
+
+    <div>
+        <label asp-for="HeureFin" class="form-label"></label>
+        <input asp-for="HeureFin" type="time" asp-format="{0:hh\:mm}" class="form-control" />
+        <span asp-validation-for="HeureFin"></span>
+    </div>
+
+    <div>
+        <label asp-for="NombrePersonnes" class="form-label">Personnes</label>
+        <input asp-for="NombrePersonnes" type="number" min="1" max="50" inputmode="numeric" class="form-control"
+               data-msg-min="Indiquez au moins 1 personne." data-msg-max="50 personnes au maximum." />
+        <span asp-validation-for="NombrePersonnes"></span>
+    </div>
+
+    @if (edition)
+    {
+        <div>
+            <label asp-for="Statut" class="form-label">Statut</label>
+            <select asp-for="Statut" asp-items="statuts" class="form-select"></select>
+            <span asp-validation-for="Statut"></span>
+        </div>
+    }
+</div>
+
+<fieldset class="choix-table">
+    <legend class="form-label">Table</legend>
+
+    @if (tableIndisponible)
+    {
+        <p class="avis"><i class="bi bi-info-circle" aria-hidden="true"></i><span>La table choisie n'est plus disponible à la réservation. Choisissez-en une autre.</span></p>
+    }
+    @if (tables.Count == 0)
+    {
+        <p class="avis"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Aucune table n'est disponible à la réservation pour le moment.</span></p>
+    }
+    else
+    {
+        <p class="form-text">La capacité et la disponibilité de la table sont vérifiées à l'envoi.</p>
+    }
+
+    <div class="tuiles-tables">
+        @foreach (var table in tables)
+        {
+            <label class="tuile-table">
+                <input type="radio" name="TableRestaurantId" value="@table.Value" checked="@table.Selected"
+                       data-val="true" data-val-required="Choisissez une table." />
+                <span>Table @table.Text</span>
+            </label>
+        }
+    </div>
+    <span asp-validation-for="TableRestaurantId"></span>
+</fieldset>

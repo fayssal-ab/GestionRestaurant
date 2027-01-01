@@ -1,75 +1,102 @@
-@model GestionRestaurant.ViewModels.EmployeViewModel
+@model EmployeViewModel
 @* Champs communs aux pages Ajouter et Modifier *@
+@{
+    bool nouveau = Model.IdUtilisateur == 0;
+}
 
-<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<div asp-validation-summary="ModelOnly" role="alert"></div>
 <input type="hidden" asp-for="IdUtilisateur" />
 
-<div class="row">
-    <div class="col-md-6 mb-3">
-        <label asp-for="Type" class="form-label"></label>
-        @if (Model.IdUtilisateur == 0)
-        {
-            <select asp-for="Type" class="form-select">
-                <option value="Serveur">Serveur</option>
-                <option value="Gerant">Gérant</option>
+<fieldset class="groupe">
+    <legend>Identité</legend>
+    <div class="grille-champs trois">
+        <div>
+            <label asp-for="Prenom" class="form-label"></label>
+            <input asp-for="Prenom" class="form-control" autocomplete="off" required />
+            <span asp-validation-for="Prenom"></span>
+        </div>
+        <div>
+            <label asp-for="Nom" class="form-label"></label>
+            <input asp-for="Nom" class="form-control" autocomplete="off" required />
+            <span asp-validation-for="Nom"></span>
+        </div>
+        <div>
+            <label asp-for="Telephone" class="form-label">Téléphone <span class="facultatif">(facultatif)</span></label>
+            <input asp-for="Telephone" class="form-control" type="tel" maxlength="20" autocomplete="off" />
+            <span asp-validation-for="Telephone"></span>
+        </div>
+    </div>
+</fieldset>
+
+<fieldset class="groupe">
+    <legend>Poste</legend>
+    <div class="grille-champs trois">
+        <div>
+            <label asp-for="RoleId" class="form-label"></label>
+            <select asp-for="RoleId" asp-items="ViewBag.Roles" class="form-select">
+                <option value="0">Choisir un rôle</option>
             </select>
+            <span asp-validation-for="RoleId"></span>
+        </div>
+        <div>
+            <label asp-for="DateEmbauche" class="form-label"></label>
+            <input asp-for="DateEmbauche" class="form-control" required />
+            <span asp-validation-for="DateEmbauche"></span>
+        </div>
+        <div>
+            <label asp-for="Salaire" class="form-label">Salaire (DH)</label>
+            <input asp-for="Salaire" class="form-control" type="number" step="any" inputmode="decimal"
+                   data-val-required="Le salaire est obligatoire" data-val-number="Le salaire doit être un nombre" />
+            <span asp-validation-for="Salaire"></span>
+        </div>
+    </div>
+</fieldset>
+
+<fieldset class="groupe">
+    <legend>Accès à l'application</legend>
+    <div class="grille-champs">
+        @if (nouveau)
+        {
+            <div class="pleine" role="radiogroup" aria-labelledby="titre-type">
+                <div class="form-label" id="titre-type">Type d'employé</div>
+                <div class="choix-type">
+                    <label>
+                        <input asp-for="Type" type="radio" value="Serveur" id="Type-Serveur" class="form-check-input" />
+                        <span><strong>Serveur</strong><small>Commandes et réservations</small></span>
+                    </label>
+                    <label>
+                        <input asp-for="Type" type="radio" value="Gerant" id="Type-Gerant" class="form-check-input" />
+                        <span><strong>Gérant</strong><small>Commandes, tables, employés et rôles</small></span>
+                    </label>
+                </div>
+                <div class="form-text">Ce choix est définitif.</div>
+                <span asp-validation-for="Type"></span>
+            </div>
         }
         else
         {
             @* Le type ne change pas après la création *@
-            <input asp-for="Type" class="form-control" readonly />
+            <div class="pleine">
+                <input type="hidden" asp-for="Type" />
+                <div class="form-label">Type d'employé</div>
+                <div>@(Model.Type == "Gerant" ? "Gérant" : "Serveur")</div>
+                <div class="form-text">Le type est fixé à la création du compte.</div>
+            </div>
         }
+        <div>
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" type="email" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false" required />
+            <span asp-validation-for="Email"></span>
+        </div>
+        <div>
+            <label asp-for="MotDePasse" class="form-label">@(nouveau ? "Mot de passe" : "Nouveau mot de passe")</label>
+            <div class="champ-mdp">
+                <input asp-for="MotDePasse" class="form-control" autocomplete="new-password" aria-describedby="aide-mdp"
+                       required="@nouveau" data-msg-required="Le mot de passe est obligatoire" />
+                <button type="button" class="btn-icone" data-voir-mdp="MotDePasse" aria-pressed="false" aria-label="Afficher le mot de passe" hidden><i class="bi bi-eye" aria-hidden="true"></i></button>
+            </div>
+            <div class="form-text" id="aide-mdp">@(nouveau ? "6 caractères minimum. Communiquez-le à l'employé." : "Laissez vide pour garder le mot de passe actuel.")</div>
+            <span asp-validation-for="MotDePasse"></span>
+        </div>
     </div>
-    <div class="col-md-6 mb-3">
-        <label asp-for="RoleId" class="form-label"></label>
-        <select asp-for="RoleId" asp-items="ViewBag.Roles" class="form-select">
-            <option value="0">-- Choisir --</option>
-        </select>
-        <span asp-validation-for="RoleId" class="text-danger small"></span>
-    </div>
-</div>
-<div class="row">
-    <div class="col-md-6 mb-3">
-        <label asp-for="Nom" class="form-label"></label>
-        <input asp-for="Nom" class="form-control" />
-        <span asp-validation-for="Nom" class="text-danger small"></span>
-    </div>
-    <div class="col-md-6 mb-3">
-        <label asp-for="Prenom" class="form-label"></label>
-        <input asp-for="Prenom" class="form-control" />
-        <span asp-validation-for="Prenom" class="text-danger small"></span>
-    </div>
-</div>
-<div class="row">
-    <div class="col-md-6 mb-3">
-        <label asp-for="Email" class="form-label"></label>
-        <input asp-for="Email" class="form-control" />
-        <span asp-validation-for="Email" class="text-danger small"></span>
-    </div>
-    <div class="col-md-6 mb-3">
-        <label asp-for="Telephone" class="form-label"></label>
-        <input asp-for="Telephone" class="form-control" />
-        <span asp-validation-for="Telephone" class="text-danger small"></span>
-    </div>
-</div>
-<div class="row">
-    <div class="col-md-6 mb-3">
-        <label asp-for="DateEmbauche" class="form-label"></label>
-        <input asp-for="DateEmbauche" class="form-control" />
-        <span asp-validation-for="DateEmbauche" class="text-danger small"></span>
-    </div>
-    <div class="col-md-6 mb-3">
-        <label asp-for="Salaire" class="form-label">Salaire (DH)</label>
-        <input asp-for="Salaire" class="form-control" />
-        <span asp-validation-for="Salaire" class="text-danger small"></span>
-    </div>
-</div>
-<div class="mb-3">
-    <label asp-for="MotDePasse" class="form-label"></label>
-    <input asp-for="MotDePasse" class="form-control" autocomplete="new-password" />
-    @if (Model.IdUtilisateur != 0)
-    {
-        <div class="form-text">Laisser vide pour garder le mot de passe actuel.</div>
-    }
-    <span asp-validation-for="MotDePasse" class="text-danger small"></span>
-</div>
+</fieldset>

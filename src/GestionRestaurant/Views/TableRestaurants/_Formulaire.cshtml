@@ -1,0 +1,24 @@
+@* Champs communs à Create et Edit *@
+@model TableRestaurant
+<div asp-validation-summary="ModelOnly"></div>
+
+<div class="grille-champs">
+    <div>
+        <label asp-for="NumeroTable" class="form-label"></label>
+        <input asp-for="NumeroTable" type="number" min="1" max="1000" inputmode="numeric" class="form-control"
+               data-val-range="Le numéro doit être compris entre 1 et 1000"
+               data-msg-min="Le numéro doit être compris entre 1 et 1000" data-msg-max="Le numéro doit être compris entre 1 et 1000" />
+        <span asp-validation-for="NumeroTable"></span>
+    </div>
+    <div>
+        <label asp-for="Capacite" class="form-label">Nombre de places</label>
+        <input asp-for="Capacite" type="number" min="1" max="50" inputmode="numeric" class="form-control"
+               data-msg-min="La capacité doit être comprise entre 1 et 50" data-msg-max="La capacité doit être comprise entre 1 et 50" />
+        <span asp-validation-for="Capacite"></span>
+    </div>
+    <div class="pleine form-check case-active">
+        <input asp-for="EstActive" checked="@(Model?.EstActive ?? true)" class="form-check-input" aria-describedby="aide-active" />
+        <label asp-for="EstActive" class="form-check-label">Table active</label>
+        <div class="form-text" id="aide-active">Une table désactivée n'est plus proposée à la réservation. Ses réservations existantes sont conservées.</div>
+    </div>
+</div>

@@ -1,0 +1,108 @@
+@{
+    int enCours = ViewBag.CommandesEnCours ?? 0;
+    int aujourdhui = ViewBag.ReservationsAujourdHui ?? 0;
+    var tables = (List<TableRestaurant>)ViewBag.Tables;
+    // Les 5 réservations aux dates les plus éloignées : ce n'est pas le programme du jour
+    var dernieres = (List<Reservation>)ViewBag.DernieresReservations;
+    string Places(int n) => n > 1 ? $"{n} places" : $"{n} place";
+    string Personnes(int n) => n > 1 ? $"{n}\u00a0personnes" : $"{n}\u00a0personne";
+    // L'année n'est affichée que si ce n'est pas l'année en cours
+    string Jour(DateTime date) => date.ToString(date.Year == DateTime.Today.Year ? "d MMMM" : "d MMMM yyyy");
+    var etapes = new[] { StatutCommande.EnAttente, StatutCommande.Validee, StatutCommande.EnPreparation, StatutCommande.Prete };
+}
+
+<div class="page-tete">
+    <div>
+        <h1>Service du @DateTime.Today.ToString("dddd d MMMM")</h1>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-resto btn-lg" asp-controller="Commandes" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i>Prendre une commande</a>
+        <a class="btn btn-contour btn-lg" asp-controller="Reservations" asp-action="Create">Nouvelle réservation</a>
+    </div>
+</div>
+
+<div class="bloc activite">
+    <section aria-labelledby="titre-commandes">
+        <h2 class="h3" id="titre-commandes">Commandes en cours</h2>
+        @if (enCours == 0)
+        {
+            <p class="vide-discret">Aucune commande en cours.</p>
+        }
+        else
+        {
+            <p class="compte nombre">@enCours</p>
+        }
+        <a class="lien-suite" asp-controller="Commandes" asp-action="Index">Toutes les commandes</a>
+    </section>
+    <section aria-labelledby="titre-jour">
+        <h2 class="h3" id="titre-jour">Réservations aujourd'hui</h2>
+        @if (aujourdhui == 0)
+        {
+            <p class="vide-discret">Aucune réservation aujourd'hui.</p>
+        }
+        else
+        {
+            <p class="compte nombre">@aujourdhui <small>annulations comprises</small></p>
+        }
+        <a class="lien-suite" asp-controller="Reservations" asp-action="Index">Toutes les réservations</a>
+    </section>
+    <nav aria-labelledby="titre-etapes">
+        <h2 class="h3" id="titre-etapes">Voir les commandes par étape</h2>
+        <div class="etapes">
+            @foreach (var statut in etapes)
+            {
+                <a asp-controller="Commandes" asp-action="Index" asp-route-statut="@statut"><partial name="_Statut" model="statut" /></a>
+            }
+        </div>
+    </nav>
+</div>
+
+<div class="service">
+    <section aria-labelledby="titre-tables">
+        <div class="section-tete">
+            <h2 id="titre-tables">Commande à une table</h2>
+        </div>
+        @if (tables.Count == 0)
+        {
+            <partial name="_EtatVide" model='new EtatVide("bi-grid", "Aucune table active", "Le gérant peut activer les tables du restaurant. Les commandes à emporter restent possibles.")' />
+        }
+        else
+        {
+            <ul class="plan">
+                @foreach (var t in tables)
+                {
+                    <li>
+                        <a asp-controller="Commandes" asp-action="Create" asp-route-tableId="@t.IdTable" aria-label="Prendre une commande à la table @t.NumeroTable, @Places(t.Capacite)">
+                            <strong>Table @t.NumeroTable</strong><small>@Places(t.Capacite)</small>
+                        </a>
+                    </li>
+                }
+            </ul>
+            <p class="note">Toutes les tables actives du restaurant, qu'elles soient occupées ou non.</p>
+        }
+    </section>
+
+    <section aria-labelledby="titre-reservations">
+        <div class="section-tete">
+            <h2 id="titre-reservations">Dernières dates réservées</h2>
+        </div>
+        @if (dernieres.Count == 0)
+        {
+            <partial name="_EtatVide" model='new EtatVide("bi-calendar", "Aucune réservation", "Les réservations des clients et du service s’affichent ici.")' />
+        }
+        else
+        {
+            <ul class="lignes">
+                @foreach (var r in dernieres)
+                {
+                    <li>
+                        <a asp-controller="Reservations" asp-action="Details" asp-route-id="@r.IdReservation">
+                            <span><strong>@Jour(r.DateHeure) à @r.HeureDebut.ToString(@"hh\:mm")</strong><small>@r.Client?.NomComplet, table @r.TableRestaurant?.NumeroTable, @Personnes(r.NombrePersonnes)</small></span>
+                            <span class="ligne-fin"><partial name="_Statut" model="r.Statut" /></span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>

@@ -1,0 +1,67 @@
+/* Pages d'accueil : serveur, gérant. Celle du client est dans client.css */
+
+/* ---------- Commun aux espaces connectés ---------- */
+.lien-suite { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: var(--t-petit); color: var(--encre); white-space: nowrap; }
+.section-tete { align-items: center; margin-bottom: var(--e2); min-height: 44px; }
+.vide-discret { color: var(--encre-2); max-width: 48ch; }
+.note { margin: var(--e3) 0 0; color: var(--encre-2); font-size: var(--t-petit); }
+.compte { margin: 0; font-size: 2.5rem; font-weight: 650; line-height: 1.1; }
+.compte small { font-size: var(--t-petit); font-weight: 500; color: var(--encre-2); }
+
+/* Liste de lignes */
+.lignes { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); overflow: hidden; }
+.lignes li + li { border-top: 1px solid var(--trait); }
+.lignes li > * { display: flex; align-items: center; justify-content: space-between; gap: var(--e4); padding: var(--e3) var(--e4); color: var(--encre); text-decoration: none; }
+.lignes li > a:hover { background: var(--surface-2); }
+.lignes li > a:focus-visible, .acces a:focus-visible { outline-offset: -3px; }
+.lignes strong, .lignes small { display: block; }
+.lignes strong { font-weight: 600; }
+.lignes small { color: var(--encre-2); font-size: var(--t-petit); }
+.ligne-fin { display: flex; align-items: center; justify-content: flex-end; gap: var(--e3); flex: none; }
+@media (max-width: 575.98px) { .ligne-fin { flex-direction: column; align-items: flex-end; gap: var(--e1); } }
+
+/* ---------- Serveur ---------- */
+.activite { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); padding: 0; }
+.activite > * { padding: var(--e4) var(--e5); }
+.activite > * + * { border-left: 1px solid var(--trait); }
+.activite .vide-discret { margin-bottom: 0; }
+.etapes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); }
+.etapes a { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--trait-fort); border-radius: var(--rayon-s); text-decoration: none; }
+.etapes a:hover { background: var(--surface-2); }
+@media (max-width: 991.98px) {
+  .activite { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .activite > nav { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--trait); }
+  .etapes { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 575.98px) {
+  .activite > * { padding: var(--e4); }
+  .activite .compte small { display: block; line-height: 1.5; }
+  .activite .lien-suite { white-space: normal; }
+  .etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.service { display: grid; gap: var(--e6); margin-top: var(--e6); }
+.service > *, .gerant > * { min-width: 0; }
+@media (min-width: 1200px) { .service { grid-template-columns: 1fr 1fr; align-items: start; } }
+.plan { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--e3); }
+.plan a { display: block; padding: var(--e4); min-height: 76px; background: var(--surface); border: 1px solid var(--trait-fort); border-radius: var(--rayon); color: var(--encre); text-decoration: none; }
+.plan a:hover { background: var(--surface-2); border-color: var(--encre-2); }
+.plan strong { display: block; font-size: var(--t-moyen); font-weight: 650; }
+.plan small { color: var(--encre-2); font-size: var(--t-petit); }
+
+/* ---------- Gérant ---------- */
+.gerant { display: grid; gap: var(--e5); }
+@media (min-width: 992px) { .gerant { grid-template-columns: 1fr 1.15fr; } }
+.gerant-commandes { display: flex; flex-direction: column; }
+.gerant-commandes .compte { font-size: clamp(3rem, 2.4rem + 2.4vw, 4.5rem); }
+.gerant-commandes .page-actions { margin-top: auto; padding-top: var(--e4); }
+.acces { display: grid; padding: 0; overflow: hidden; }
+.acces a { display: flex; align-items: center; gap: var(--e4); min-height: 88px; padding: var(--e4) var(--e5); color: var(--encre); text-decoration: none; }
+.acces a + a { border-top: 1px solid var(--trait); }
+.acces a:hover { background: var(--surface-2); }
+.acces span { flex: 1; }
+.acces strong, .acces small { display: block; }
+.acces strong { font-size: var(--t-moyen); font-weight: 650; }
+.acces small { font-size: var(--t-petit); }
+.acces small, .acces .bi { color: var(--encre-2); }
+.acces .bi:first-child { font-size: 1.4rem; }

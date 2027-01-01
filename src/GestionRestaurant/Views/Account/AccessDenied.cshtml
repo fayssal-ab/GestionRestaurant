@@ -1,9 +1,30 @@
 @{
     ViewData["Title"] = "Accès refusé";
+    bool connecte = User.Identity?.IsAuthenticated == true;
+    var type = User.IsInRole("Gerant") ? "gérant" : User.IsInRole("Serveur") ? "serveur" : "client";
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/comptes.css" asp-append-version="true" /> }
 
-<div class="text-center py-5">
-    <h1 class="display-6">Accès refusé</h1>
-    <p class="lead">Votre compte n'a pas le droit d'ouvrir cette page.</p>
-    <a class="btn btn-resto" asp-controller="Home" asp-action="Index">Retour à l'accueil</a>
+<div class="page-info">
+    <i class="bi bi-lock" aria-hidden="true"></i>
+    <h1>Accès refusé</h1>
+    @if (connecte)
+    {
+        <p>Vous êtes connecté en tant que <strong>@User.Identity!.Name</strong>, avec un compte @type. Ce type de compte ne donne pas accès à la page demandée.</p>
+        <p>Si vous avez un autre compte, déconnectez-vous puis reconnectez-vous avec celui-ci.</p>
+        <div class="form-actions">
+            <a class="btn btn-resto" asp-controller="Home" asp-action="Index">Retour à l'accueil</a>
+            <form asp-action="Logout" method="post">
+                <button type="submit" class="btn btn-contour">Se déconnecter</button>
+            </form>
+        </div>
+    }
+    else
+    {
+        <p>Connectez-vous avec un compte autorisé pour ouvrir cette page.</p>
+        <div class="form-actions">
+            <a class="btn btn-resto" asp-action="Login">Se connecter</a>
+            <a class="btn btn-contour" asp-controller="Home" asp-action="Index">Retour à l'accueil</a>
+        </div>
+    }
 </div>

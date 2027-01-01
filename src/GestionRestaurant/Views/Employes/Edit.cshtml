@@ -1,20 +1,28 @@
-@model GestionRestaurant.ViewModels.EmployeViewModel
+@model EmployeViewModel
 @{
     ViewData["Title"] = "Modifier l'employé";
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/comptes.css" asp-append-version="true" /> }
 
-<h2 class="mb-4">Modifier l'employé</h2>
-
-<div class="card shadow-sm col-lg-8">
-    <div class="card-body">
-        <form asp-action="Edit" method="post">
-            <partial name="_Formulaire" model="Model" />
-            <button type="submit" class="btn btn-resto">Enregistrer</button>
-            <a asp-action="Index" class="btn btn-link">Annuler</a>
-        </form>
+<div class="bloc-etroit">
+    <a asp-action="Index" class="retour"><i class="bi bi-arrow-left" aria-hidden="true"></i>Employés</a>
+    <div class="page-tete">
+        <div>
+            <h1>Modifier l'employé</h1>
+            <p>L'email sert d'identifiant de connexion.</p>
+        </div>
     </div>
+
+    <form asp-action="Edit" method="post" class="bloc">
+        <partial name="_Formulaire" model="Model" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-resto">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-discret">Annuler</a>
+        </div>
+    </form>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/comptes.js" asp-append-version="true"></script>
 }

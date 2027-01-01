@@ -1,0 +1,10 @@
+@model EtatVide
+<div class="etat-vide">
+    <i class="bi @Model.Icone" aria-hidden="true"></i>
+    <h2>@Model.Titre</h2>
+    <p>@Model.Texte</p>
+    @if (Model.Lien != null)
+    {
+        <a href="@Model.Lien" class="btn btn-resto">@Model.Action</a>
+    }
+</div>
