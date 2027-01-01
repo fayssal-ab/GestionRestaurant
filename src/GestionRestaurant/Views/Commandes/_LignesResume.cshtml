@@ -1,0 +1,14 @@
+@* Liste courte des plats d'une commande : quantité, nom et note *@
+@model IEnumerable<LigneCommande>
+<ul class="resume-plats">
+    @foreach (var ligne in Model)
+    {
+        <li>
+            <span class="nombre">@ligne.Quantite ×</span> @(ligne.Plat?.Nom ?? $"Plat #{ligne.PlatId}")
+            @if (!string.IsNullOrWhiteSpace(ligne.Personnalisation))
+            {
+                <small>@ligne.Personnalisation</small>
+            }
+        </li>
+    }
+</ul>
