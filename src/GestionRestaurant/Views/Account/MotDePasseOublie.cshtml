@@ -1,0 +1,30 @@
+@model MotDePasseOublieViewModel
+@{
+    ViewData["Title"] = "Mot de passe oublié";
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/comptes.css" asp-append-version="true" /> }
+
+<div class="carte-compte">
+    <div class="carte-compte-form">
+        <h1>Mot de passe oublié</h1>
+        <p>Entrez l'email de votre compte pour recevoir un lien et choisir un nouveau mot de passe.</p>
+
+        <form asp-action="MotDePasseOublie" method="post">
+            <div asp-validation-summary="ModelOnly" role="alert"></div>
+            <div class="champs-compte">
+                <div>
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+                    <span asp-validation-for="Email"></span>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-resto">Envoyer le lien</button>
+            </div>
+        </form>
+        <p class="autre-compte"><a asp-action="Login">Retour à la connexion</a></p>
+    </div>
+    <partial name="_PanneauCompte" />
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

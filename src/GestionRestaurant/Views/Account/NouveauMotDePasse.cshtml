@@ -1,0 +1,45 @@
+@model NouveauMotDePasseViewModel
+@{
+    ViewData["Title"] = "Nouveau mot de passe";
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/comptes.css" asp-append-version="true" /> }
+
+<div class="carte-compte">
+    <div class="carte-compte-form">
+        <h1>Nouveau mot de passe</h1>
+        <p>Choisissez le mot de passe que vous utiliserez pour vous connecter.</p>
+
+        <form asp-action="NouveauMotDePasse" method="post">
+            <div asp-validation-summary="ModelOnly" role="alert"></div>
+            <input type="hidden" asp-for="Jeton" />
+            <div class="champs-compte">
+                <div>
+                    <label asp-for="MotDePasse" class="form-label"></label>
+                    <div class="champ-mdp">
+                        <input asp-for="MotDePasse" class="form-control" autocomplete="new-password" aria-describedby="aide-mdp" required />
+                        <button type="button" class="btn-icone" data-voir-mdp="MotDePasse" aria-pressed="false" aria-label="Afficher le mot de passe" hidden><i class="bi bi-eye" aria-hidden="true"></i></button>
+                    </div>
+                    <div class="form-text" id="aide-mdp">6 caractères minimum.</div>
+                    <span asp-validation-for="MotDePasse"></span>
+                </div>
+                <div>
+                    <label asp-for="ConfirmerMotDePasse" class="form-label"></label>
+                    <div class="champ-mdp">
+                        <input asp-for="ConfirmerMotDePasse" class="form-control" autocomplete="new-password" required />
+                        <button type="button" class="btn-icone" data-voir-mdp="ConfirmerMotDePasse" aria-pressed="false" aria-label="Afficher la confirmation du mot de passe" hidden><i class="bi bi-eye" aria-hidden="true"></i></button>
+                    </div>
+                    <span asp-validation-for="ConfirmerMotDePasse"></span>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-resto">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+    <partial name="_PanneauCompte" />
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/comptes.js" asp-append-version="true"></script>
+}

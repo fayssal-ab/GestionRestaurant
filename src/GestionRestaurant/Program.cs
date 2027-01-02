@@ -17,6 +17,8 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<CommandeService>();
 builder.Services.AddScoped<VenteService>();
 builder.Services.AddScoped<ActivationService>();
+builder.Services.AddScoped<MotDePasseOublieService>();
+builder.Services.AddMemoryCache();
 
 // Emails : sans compte configuré, en développement, le message s'affiche dans la console
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Email"));

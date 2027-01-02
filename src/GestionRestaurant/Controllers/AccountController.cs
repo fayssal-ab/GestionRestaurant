@@ -15,12 +15,14 @@ namespace GestionRestaurant.Controllers
         private readonly RestaurantContext db;
         private readonly AuthService auth;
         private readonly ActivationService activation;
+        private readonly MotDePasseOublieService oubli;
 
-        public AccountController(RestaurantContext context, AuthService authService, ActivationService activationService)
+        public AccountController(RestaurantContext context, AuthService authService, ActivationService activationService, MotDePasseOublieService oubliService)
         {
             db = context;
             auth = authService;
             activation = activationService;
+            oubli = oubliService;
         }
 
         // ---------- Inscription (clients) ----------
@@ -103,6 +105,51 @@ namespace GestionRestaurant.Controllers
         private string LienActivation(int id, string jeton)
         {
             return Url.Action(nameof(Activer), "Account", new { id, jeton }, Request.Scheme)!;
+        }
+
+        // ---------- Mot de passe oublié ----------
+
+        public IActionResult MotDePasseOublie()
+        {
+            return View(new MotDePasseOublieViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MotDePasseOublie(MotDePasseOublieViewModel model)
+        {
+            if (!ModelState.IsValid) return View(model);
+
+            await oubli.EnvoyerLienAsync(model.Email,
+                jeton => Url.Action(nameof(NouveauMotDePasse), "Account", new { jeton }, Request.Scheme)!);
+
+            // Même message dans tous les cas pour ne pas dire si l'email existe
+            TempData["Succes"] = "Si un compte activé existe avec cet email, un lien vient d'être envoyé. Attendez une minute avant d'en demander un autre.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        // Page ouverte par le lien reçu par email
+        public IActionResult NouveauMotDePasse(string? jeton)
+        {
+            if (oubli.Trouver(jeton) == null) return LienMotDePasseRefuse();
+            return View(new NouveauMotDePasseViewModel { Jeton = jeton! });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult NouveauMotDePasse(NouveauMotDePasseViewModel model)
+        {
+            if (!ModelState.IsValid) return View(model);
+            if (!oubli.Changer(model.Jeton, model.MotDePasse)) return LienMotDePasseRefuse();
+
+            TempData["Succes"] = "Votre mot de passe est changé. Vous pouvez vous connecter.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        private IActionResult LienMotDePasseRefuse()
+        {
+            TempData["Erreur"] = "Ce lien n'est pas valable ou a expiré. Demandez un nouveau lien.";
+            return RedirectToAction(nameof(MotDePasseOublie));
         }
 
         // ---------- Connexion / déconnexion ----------
