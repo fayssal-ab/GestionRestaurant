@@ -1,0 +1,90 @@
+@model List<Tache>
+@{
+    ViewData["Title"] = "Mon planning";
+    List<Horaire> horaires = ViewBag.Horaires;
+    // DayOfWeek commence le dimanche (0), JourSemaine le lundi (1)
+    var aujourdhui = (JourSemaine)(DateTime.Today.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)DateTime.Today.DayOfWeek);
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/planning.css" asp-append-version="true" /> }
+
+<div class="page-tete">
+    <div>
+        <h1>Mon planning</h1>
+        <p>Vos horaires de la semaine et les tâches que le gérant vous a confiées.</p>
+    </div>
+</div>
+
+<section aria-labelledby="titre-horaires">
+    <h2 id="titre-horaires">Mes horaires</h2>
+    @if (horaires.Count == 0)
+    {
+        <partial name="_EtatVide" model='new EtatVide("bi-clock", "Aucun horaire pour le moment", "Le gérant n’a pas encore rempli votre semaine.")' />
+    }
+    else
+    {
+        <ol class="semaine">
+            @foreach (var jour in Enum.GetValues<JourSemaine>())
+            {
+                var creneaux = horaires.Where(h => h.Jour == jour).ToList();
+                <li class="@(creneaux.Count == 0 ? "repos" : null)" aria-current="@(jour == aujourdhui ? "date" : null)">
+                    <h3>@jour</h3>
+                    @if (creneaux.Count == 0)
+                    {
+                        <p>Repos</p>
+                    }
+                    @foreach (var h in creneaux)
+                    {
+                        <p class="nombre">@h.HeureDebut.ToString(@"hh\:mm") à @h.HeureFin.ToString(@"hh\:mm")</p>
+                    }
+                </li>
+            }
+        </ol>
+    }
+</section>
+
+<section class="section" aria-labelledby="titre-taches">
+    <h2 id="titre-taches">Mes tâches</h2>
+    @if (Model.Count == 0)
+    {
+        <partial name="_EtatVide" model='new EtatVide("bi-list-check", "Aucune tâche pour le moment", "Les tâches confiées par le gérant s’affichent ici.")' />
+    }
+    else
+    {
+        <div class="bloc-table">
+            <table class="table-liste">
+                <thead>
+                    <tr>
+                        <th scope="col">Tâche</th>
+                        <th scope="col">Début</th>
+                        <th scope="col">Fin</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Changer le statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model)
+                    {
+                        <tr>
+                            <td class="cellule-titre">@t.Description</td>
+                            <td data-label="Début" class="nombre">@t.DateDebut.ToString("dd/MM/yyyy")</td>
+                            <td data-label="Fin" class="nombre">@t.DateFin.ToString("dd/MM/yyyy")</td>
+                            <td data-label="Statut"><partial name="_Statut" model="t.Statut" /></td>
+                            <td class="cellule-actions">
+                                <form asp-action="ChangerStatut" method="post" class="changer-statut">
+                                    <input type="hidden" name="id" value="@t.IdTache" />
+                                    <select name="statut" class="form-select" aria-label="Nouveau statut de la tâche @t.Description">
+                                        @foreach (var s in Enum.GetValues<StatutTache>())
+                                        {
+                                            <option value="@s" selected="@(s == t.Statut)">@Affichage.Libelle(s)</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-contour">Enregistrer</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

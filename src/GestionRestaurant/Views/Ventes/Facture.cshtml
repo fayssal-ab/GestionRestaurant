@@ -1,0 +1,54 @@
+@using GestionRestaurant.Services
+@model Vente
+@{
+    var facture = Model.Facture!;
+    var commande = Model.Commande!;
+    bool gerant = User.IsInRole("Gerant");
+    ViewData["Title"] = $"Facture n° {facture.IdFacture}";
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/ventes.css" asp-append-version="true" /> }
+
+<div class="page-facture">
+    <div class="facture-outils">
+        <a asp-action="@(gerant ? "Index" : "AEncaisser")" class="retour"><i class="bi bi-arrow-left" aria-hidden="true"></i>@(gerant ? "Ventes" : "Commandes à encaisser")</a>
+        <button type="button" class="btn btn-resto" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i>Imprimer</button>
+    </div>
+
+    <article class="bloc facture">
+        <header class="facture-tete">
+            <div>
+                <p class="marque">Le Restaurant</p>
+                <h1 class="h2">Facture n° @facture.IdFacture</h1>
+            </div>
+            <p>
+                @facture.DateFacture.ToString("dd/MM/yyyy HH:mm")<br />
+                Commande #@commande.IdCommande<br />
+                @CommandeService.LibelleMode(commande.ModeCommande)@(commande.TableRestaurant != null ? $", table {commande.TableRestaurant.NumeroTable}" : "")
+            </p>
+        </header>
+
+        <p>
+            Client : <strong>@(commande.Client?.NomComplet ?? "Inconnu")</strong>
+            @if (commande.Serveur != null)
+            {
+                <br /><span>Serveur : @commande.Serveur.NomComplet</span>
+            }
+        </p>
+
+        <partial name="_Lignes" model="commande" />
+
+        <dl class="facture-totaux">
+            @if (facture.Remise > 0)
+            {
+                <dt>Remise (@facture.Remise.ToString("0.##") %)</dt>
+                <dd class="prix">-@((Model.MontantTotal - facture.MontantTTC).ToString("0.00")) DH</dd>
+            }
+            <dt>Montant HT</dt>
+            <dd class="prix">@facture.MontantHT.ToString("0.00") DH</dd>
+            <dt>TVA (@((VenteService.TauxTva * 100).ToString("0")) %)</dt>
+            <dd class="prix">@((facture.MontantTTC - facture.MontantHT).ToString("0.00")) DH</dd>
+            <dt class="a-payer">Total à payer TTC</dt>
+            <dd class="prix a-payer">@facture.MontantTTC.ToString("0.00") DH</dd>
+        </dl>
+    </article>
+</div>

@@ -1,0 +1,17 @@
+@model Tache
+@{
+    ViewData["Title"] = "Supprimer la tâche";
+}
+
+<div class="bloc-etroit">
+    <a asp-action="Index" class="retour"><i class="bi bi-arrow-left" aria-hidden="true"></i>Tâches</a>
+    <div class="page-tete">
+        <div><h1>Supprimer cette tâche ?</h1></div>
+    </div>
+    <p>« @Model.Description », confiée à @Model.Employe?.NomComplet. La tâche sera supprimée définitivement.</p>
+    <form asp-action="Delete" method="post" class="form-actions">
+        <input type="hidden" name="id" value="@Model.IdTache" />
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+        <a asp-action="Index" class="btn btn-discret">Annuler</a>
+    </form>
+</div>

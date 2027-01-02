@@ -96,6 +96,20 @@
             </form>
         </div>
     }
+    else if (estStaff && Model.Vente != null)
+    {
+        <div class="suivi-actions">
+            <p>Cette commande est payée.</p>
+            <a asp-controller="Ventes" asp-action="Facture" asp-route-id="@Model.Vente.IdVente" class="btn btn-resto">Voir la facture</a>
+        </div>
+    }
+    else if (estStaff && Model.Statut == StatutCommande.Servie)
+    {
+        <div class="suivi-actions">
+            <p>Cette commande est servie, elle attend le paiement.</p>
+            <a asp-controller="Ventes" asp-action="Create" asp-route-commandeId="@Model.IdCommande" class="btn btn-resto">Encaisser</a>
+        </div>
+    }
     else if (!estStaff && Model.Statut == StatutCommande.EnAttente)
     {
         <div class="suivi-actions">

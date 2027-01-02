@@ -1,0 +1,22 @@
+@model Horaire
+@{
+    ViewData["Title"] = "Modifier l'horaire";
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/comptes.css" asp-append-version="true" /> }
+
+<div class="bloc-etroit">
+    <a asp-action="Index" class="retour"><i class="bi bi-arrow-left" aria-hidden="true"></i>Horaires</a>
+    <div class="page-tete">
+        <div><h1>Modifier l'horaire</h1></div>
+    </div>
+
+    <form asp-action="Edit" method="post" class="bloc">
+        <partial name="_Formulaire" model="Model" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-resto">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-discret">Annuler</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

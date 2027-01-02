@@ -52,6 +52,7 @@ else
             <thead>
                 <tr>
                     <th scope="col">Employé</th>
+                    <th scope="col">Compte</th>
                     <th scope="col">Type</th>
                     <th scope="col">Rôle</th>
                     <th scope="col">Embauché le</th>
@@ -68,6 +69,16 @@ else
                                 <a asp-action="Details" asp-route-id="@e.IdUtilisateur">@e.NomComplet</a>
                                 <small>@e.Email</small>
                             </div>
+                        </td>
+                        <td data-label="Compte">
+                            @if (e.EmailConfirme)
+                            {
+                                <span class="statut statut-vert"><i class="bi bi-check-lg" aria-hidden="true"></i>Activé</span>
+                            }
+                            else
+                            {
+                                <span class="statut statut-ambre"><i class="bi bi-envelope" aria-hidden="true"></i>En attente</span>
+                            }
                         </td>
                         <td data-label="Type">@(e is Gerant ? "Gérant" : "Serveur")</td>
                         <td data-label="Rôle">@e.Role?.Nom</td>

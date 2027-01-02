@@ -1,4 +1,4 @@
-@* Menu du personnel. Ajouter ici les liens Menu, Stock, Ventes et Planning quand leurs pages existent. *@
+@* Menu du personnel. Ajouter ici les liens Menu et Stock quand leurs pages existent. *@
 @using System.Security.Claims
 @{
     var page = ViewContext.RouteData.Values["controller"]?.ToString();
@@ -12,12 +12,17 @@
         @if (User.IsInRole("Serveur"))
         {
             <li><a asp-controller="Reservations" asp-action="Index" aria-current="@Actif("Reservations")"><i class="bi bi-calendar-check" aria-hidden="true"></i>Réservations</a></li>
+            <li><a asp-controller="Ventes" asp-action="AEncaisser" aria-current="@Actif("Ventes")"><i class="bi bi-cash-coin" aria-hidden="true"></i>À encaisser</a></li>
+            <li><a asp-controller="Planning" asp-action="Index" aria-current="@Actif("Planning")"><i class="bi bi-calendar-week" aria-hidden="true"></i>Mon planning</a></li>
         }
         @if (User.IsInRole("Gerant"))
         {
+            <li><a asp-controller="Ventes" asp-action="Index" aria-current="@Actif("Ventes")"><i class="bi bi-cash-coin" aria-hidden="true"></i>Ventes</a></li>
             <li><a asp-controller="TableRestaurants" asp-action="Index" aria-current="@Actif("TableRestaurants")"><i class="bi bi-grid" aria-hidden="true"></i>Tables</a></li>
             <li><a asp-controller="Employes" asp-action="Index" aria-current="@Actif("Employes")"><i class="bi bi-people" aria-hidden="true"></i>Employés</a></li>
             <li><a asp-controller="Roles" asp-action="Index" aria-current="@Actif("Roles")"><i class="bi bi-person-badge" aria-hidden="true"></i>Rôles</a></li>
+            <li><a asp-controller="Horaires" asp-action="Index" aria-current="@Actif("Horaires")"><i class="bi bi-clock" aria-hidden="true"></i>Horaires</a></li>
+            <li><a asp-controller="Taches" asp-action="Index" aria-current="@Actif("Taches")"><i class="bi bi-list-check" aria-hidden="true"></i>Tâches</a></li>
         }
     </ul>
 </nav>

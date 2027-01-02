@@ -1,0 +1,23 @@
+/* Page Mon planning */
+.semaine { list-style: none; margin: var(--e3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); overflow: hidden; }
+.semaine li { padding: var(--e4) var(--e3); min-height: 120px; }
+.semaine li + li { border-left: 1px solid var(--trait); }
+.semaine h3 { margin: 0 0 var(--e2); font-size: var(--t-petit); color: var(--encre-2); }
+.semaine p { margin: 0; font-weight: 600; }
+.semaine .repos p { color: var(--encre-2); font-weight: 400; }
+.semaine [aria-current] { background: var(--brique-pale); }
+.semaine [aria-current] h3 { color: var(--brique); }
+
+.section > h2 { margin-bottom: var(--e3); }
+.changer-statut { display: flex; gap: var(--e2); margin: 0; }
+.changer-statut .form-select { width: auto; min-width: 130px; }
+
+@media (max-width: 1199.98px) {
+  /* Un jour par ligne */
+  .semaine { grid-template-columns: 1fr; }
+  .semaine li { display: grid; grid-template-columns: 110px 1fr; align-items: baseline; min-height: 0; padding: var(--e3) var(--e4); }
+  .semaine li + li { border-left: 0; border-top: 1px solid var(--trait); }
+  .semaine h3 { margin: 0; grid-row: 1 / 4; }
+  .semaine p { grid-column: 2; }
+}
+@media (max-width: 575.98px) { .changer-statut .form-select { flex: 1; } }

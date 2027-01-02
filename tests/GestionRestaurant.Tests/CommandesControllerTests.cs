@@ -183,5 +183,23 @@ namespace GestionRestaurant.Tests
             Assert.IsType<RedirectToActionResult>(resultat);
             Assert.Empty(db.Commandes);
         }
+
+        [Fact]
+        public async Task Une_commande_payee_n_est_pas_supprimee()
+        {
+            using var db = TestDb.Creer();
+            var commande = new Commande
+            {
+                Client = new Client { Nom = "Alami", Prenom = "Sara", Email = "sara@mail.com" },
+                Statut = StatutCommande.Servie,
+                Vente = new Vente { MontantTotal = 100 }
+            };
+            db.Commandes.Add(commande);
+            db.SaveChanges();
+
+            await CreerController(db, 99, "Gerant").DeleteConfirmed(commande.IdCommande);
+
+            Assert.Equal(1, db.Commandes.Count());
+        }
     }
 }

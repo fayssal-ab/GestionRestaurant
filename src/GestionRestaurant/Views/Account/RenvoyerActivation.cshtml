@@ -1,0 +1,30 @@
+@model RenvoyerActivationViewModel
+@{
+    ViewData["Title"] = "Activation du compte";
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/comptes.css" asp-append-version="true" /> }
+
+<div class="carte-compte">
+    <div class="carte-compte-form">
+        <h1>Activer mon compte</h1>
+        <p>Entrez votre email pour recevoir un nouveau lien d'activation.</p>
+
+        <form asp-action="RenvoyerActivation" method="post">
+            <div asp-validation-summary="ModelOnly" role="alert"></div>
+            <div class="champs-compte">
+                <div>
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required />
+                    <span asp-validation-for="Email"></span>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-resto">Envoyer le lien</button>
+            </div>
+        </form>
+        <p class="autre-compte"><a asp-action="Login">Retour à la connexion</a></p>
+    </div>
+    <partial name="_PanneauCompte" />
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

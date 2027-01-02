@@ -29,6 +29,7 @@ namespace GestionRestaurant.Data
                     Telephone = "0600000000",
                     DateEmbauche = DateTime.Today,
                     Salaire = 10000,
+                    EmailConfirme = true, // le premier gérant n'a pas besoin d'activation
                     RoleId = roleGerant.IdRole
                 };
                 new AuthService(db).DefinirMotDePasse(gerant, "Gerant@123");

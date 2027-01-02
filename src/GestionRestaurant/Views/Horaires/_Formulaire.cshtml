@@ -1,0 +1,32 @@
+@model Horaire
+@* Champs communs aux pages Ajouter et Modifier *@
+
+<div asp-validation-summary="ModelOnly" role="alert"></div>
+<input type="hidden" asp-for="IdHoraire" />
+
+<div class="groupe">
+    <div class="grille-champs trois">
+        <div class="pleine">
+            <label asp-for="EmployeId" class="form-label"></label>
+            <select asp-for="EmployeId" asp-items="ViewBag.Employes" class="form-select">
+                <option value="0">Choisir un employé</option>
+            </select>
+            <span asp-validation-for="EmployeId"></span>
+        </div>
+        <div>
+            <label asp-for="Jour" class="form-label"></label>
+            <select asp-for="Jour" asp-items="Html.GetEnumSelectList<JourSemaine>()" class="form-select"></select>
+            <span asp-validation-for="Jour"></span>
+        </div>
+        <div>
+            <label asp-for="HeureDebut" class="form-label"></label>
+            <input asp-for="HeureDebut" type="time" asp-format="{0:hh\:mm}" class="form-control" />
+            <span asp-validation-for="HeureDebut"></span>
+        </div>
+        <div>
+            <label asp-for="HeureFin" class="form-label"></label>
+            <input asp-for="HeureFin" type="time" asp-format="{0:hh\:mm}" class="form-control" />
+            <span asp-validation-for="HeureFin"></span>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,82 @@
+@model List<Horaire>
+@{
+    ViewData["Title"] = "Horaires";
+    var employes = (SelectList)ViewBag.Employes;
+    bool filtre = employes.SelectedValue != null;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/commandes.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/comptes.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/reservations.css" asp-append-version="true" />
+}
+
+<div class="page-tete">
+    <div>
+        <h1>Horaires</h1>
+        <p>La semaine de travail de l'équipe.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Create" class="btn btn-resto"><i class="bi bi-plus-lg" aria-hidden="true"></i>Ajouter un horaire</a>
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="filtres" role="search" aria-label="Filtrer les horaires">
+    <div>
+        <label for="filtre-employe">Employé</label>
+        <select name="employeId" id="filtre-employe" asp-items="employes" class="form-select">
+            <option value="">Tous</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-contour">Filtrer</button>
+    @if (filtre)
+    {
+        <a href="@Url.Action("Index")" class="btn btn-discret">Effacer</a>
+    }
+</form>
+
+@if (Model.Count == 0)
+{
+    <partial name="_EtatVide" model='new EtatVide("bi-clock", "Aucun horaire", filtre ? "Cet employé n’a pas encore d’horaire." : "Ajoutez les créneaux de travail de chaque employé.")' />
+}
+else
+{
+    <div class="bloc-table">
+        <table class="table-liste liste-reservations">
+            <thead>
+                <tr>
+                    <th scope="col">Horaire</th>
+                    <th scope="col">Employé</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            @foreach (var jour in Model.GroupBy(h => h.Jour))
+            {
+                <tbody>
+                    <tr class="ligne-jour"><th colspan="3" scope="rowgroup">@jour.Key</th></tr>
+                    @foreach (var h in jour)
+                    {
+                        string creneau = $"{h.HeureDebut:hh\\:mm} à {h.HeureFin:hh\\:mm}";
+                        string resume = $"{h.Employe?.NomComplet}, {h.Jour.ToString().ToLower()} de {creneau}";
+                        <tr>
+                            <td class="cellule-titre nombre">@creneau</td>
+                            <td data-label="Employé">@h.Employe?.NomComplet</td>
+                            <td class="cellule-actions">
+                                <div class="actions">
+                                    <a asp-action="Edit" asp-route-id="@h.IdHoraire" class="btn btn-discret btn-sm action-ligne" title="Modifier" aria-label="Modifier l'horaire : @resume">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i><span>Modifier</span>
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@h.IdHoraire" method="post"
+                                          data-confirmer="@resume." data-confirmer-titre="Supprimer cet horaire ?" data-confirmer-action="Supprimer">
+                                        <button type="submit" class="btn btn-discret btn-sm action-ligne supprimer" title="Supprimer" aria-label="Supprimer l'horaire : @resume">
+                                            <i class="bi bi-trash" aria-hidden="true"></i><span>Supprimer</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            }
+        </table>
+    </div>
+}

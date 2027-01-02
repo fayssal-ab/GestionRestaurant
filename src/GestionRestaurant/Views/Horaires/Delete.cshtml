@@ -1,0 +1,17 @@
+@model Horaire
+@{
+    ViewData["Title"] = "Supprimer l'horaire";
+}
+
+<div class="bloc-etroit">
+    <a asp-action="Index" class="retour"><i class="bi bi-arrow-left" aria-hidden="true"></i>Horaires</a>
+    <div class="page-tete">
+        <div><h1>Supprimer cet horaire ?</h1></div>
+    </div>
+    <p>@Model.Employe?.NomComplet, @Model.Jour.ToString().ToLower() de @Model.HeureDebut.ToString(@"hh\:mm") à @Model.HeureFin.ToString(@"hh\:mm"). L'horaire sera supprimé définitivement.</p>
+    <form asp-action="Delete" method="post" class="form-actions">
+        <input type="hidden" name="id" value="@Model.IdHoraire" />
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+        <a asp-action="Index" class="btn btn-discret">Annuler</a>
+    </form>
+</div>

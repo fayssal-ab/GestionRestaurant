@@ -1,0 +1,92 @@
+@model List<Vente>
+@{
+    ViewData["Title"] = "Ventes";
+    double brut = Model.Sum(v => v.MontantTotal);
+    double encaisse = Model.Sum(v => v.Facture?.MontantTTC ?? 0);
+    string? du = ViewBag.Du;
+    string? au = ViewBag.Au;
+    bool filtre = du != null || au != null;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/commandes.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/ventes.css" asp-append-version="true" />
+}
+
+<div class="page-tete">
+    <div>
+        <h1>Ventes</h1>
+        <p>Les commandes payées et leurs factures.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="AEncaisser" class="btn btn-resto"><i class="bi bi-cash-coin" aria-hidden="true"></i>Commandes à encaisser</a>
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="filtres" role="search" aria-label="Filtrer les ventes par date">
+    <div>
+        <label for="du">Du</label>
+        <input type="date" id="du" name="du" value="@du" class="form-control" />
+    </div>
+    <div>
+        <label for="au">Au</label>
+        <input type="date" id="au" name="au" value="@au" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-contour">Filtrer</button>
+    @if (filtre)
+    {
+        <a asp-action="Index" class="btn btn-discret">Effacer</a>
+    }
+</form>
+
+<dl class="bloc chiffres">
+    <div><dt>Nombre de ventes</dt><dd class="nombre">@Model.Count</dd></div>
+    <div><dt>Montant encaissé</dt><dd class="nombre">@encaisse.ToString("0.00") DH</dd></div>
+    <div><dt>Remises accordées</dt><dd class="nombre">@((brut - encaisse).ToString("0.00")) DH</dd></div>
+</dl>
+
+@if (Model.Count == 0 && filtre)
+{
+    <partial name="_EtatVide" model='new EtatVide("bi-funnel", "Aucune vente sur cette période", "Choisissez d’autres dates, ou effacez le filtre.")' />
+}
+else if (Model.Count == 0)
+{
+    <partial name="_EtatVide" model='new EtatVide("bi-cash-coin", "Aucune vente pour le moment", "Une vente est enregistrée quand une commande servie est payée.")' />
+}
+else
+{
+    <div class="bloc-table">
+        <table class="table-liste">
+            <thead>
+                <tr>
+                    <th scope="col">Facture</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Commande</th>
+                    <th scope="col">Client</th>
+                    <th scope="col" class="text-end">Total</th>
+                    <th scope="col" class="text-end">Remise</th>
+                    <th scope="col" class="text-end">Payé</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    <tr>
+                        <td class="cellule-titre">N° @v.Facture?.IdFacture</td>
+                        <td data-label="Date" class="nombre">@v.DateVente.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td data-label="Commande"><a asp-controller="Commandes" asp-action="Details" asp-route-id="@v.CommandeId">#@v.CommandeId</a></td>
+                        <td data-label="Client">@(v.Commande?.Client?.NomComplet ?? "Inconnu")</td>
+                        <td data-label="Total" class="text-end">@v.MontantTotal.ToString("0.00") DH</td>
+                        <td data-label="Remise" class="text-end">@((v.Facture?.Remise ?? 0).ToString("0.##")) %</td>
+                        <td data-label="Payé" class="text-end"><span class="prix">@((v.Facture?.MontantTTC ?? 0).ToString("0.00")) DH</span></td>
+                        <td class="cellule-actions">
+                            <div class="actions">
+                                <a asp-action="Facture" asp-route-id="@v.IdVente" class="btn btn-sm btn-contour" aria-label="Voir la facture n° @v.Facture?.IdFacture">Facture</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

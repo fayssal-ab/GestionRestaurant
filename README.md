@@ -101,12 +101,12 @@ Détails de l'implémentation : [docs/README-commandes.md](docs/README-commandes
 **Responsable :** à définir · **Branche :** `feature/ventes`
 **Classes :** Vente, Facture, Horaire, Tache
 
-- [ ] Enregistrer les ventes
-- [ ] Générer la facture et appliquer une remise
-- [ ] Consulter les ventes
-- [ ] Gestion des horaires
-- [ ] Gestion des tâches
-- [ ] Base de données · Backend · Interface · Tests
+- [x] Enregistrer les ventes
+- [x] Générer la facture et appliquer une remise
+- [x] Consulter les ventes
+- [x] Gestion des horaires
+- [x] Gestion des tâches
+- [x] Base de données · Backend · Interface · Tests
 
 ## Lancer le projet
 
@@ -152,14 +152,31 @@ Chacun a sa propre base, il faut donc créer le reste une fois sur son poste :
 2. **Tables** > Ajouter une table (2 ou 3). Sans table, on ne peut ni réserver ni commander sur place.
 3. **Employés** > Ajouter un employé, type **Serveur**, par exemple `serveur@restaurant.ma`.
 4. Se déconnecter, puis **Créer un compte** : tout compte créé ici est un compte client.
+5. Activer chaque nouveau compte avec le lien affiché dans la console (voir « Activation du compte par email » plus bas).
 
 Pour voir le suivi de commande, ouvrir deux navigateurs : le client passe une commande, le serveur change son statut, et l'accueil du client se met à jour en 20 secondes au plus.
 
 | Rôle | Accès |
 | --- | --- |
 | Client | Commander, réserver, suivre ses commandes et ses réservations |
-| Serveur | Commandes et réservations |
-| Gérant | Commandes, tables, employés, rôles |
+| Serveur | Commandes, réservations, encaissement, son planning |
+| Gérant | Commandes, ventes, tables, employés, rôles, horaires, tâches |
+
+### Activation du compte par email
+
+Après l'inscription (ou l'ajout d'un employé par le gérant), le compte reçoit un lien par email. La connexion est refusée tant que le lien n'est pas ouvert. Le lien est valable 24 heures.
+
+Sans configuration, en développement, l'email n'est pas envoyé : il s'affiche dans la **console** de l'application, avec le lien à ouvrir.
+
+Pour envoyer de vrais emails avec Gmail, créez un [mot de passe d'application](https://myaccount.google.com/apppasswords) (la validation en deux étapes doit être activée), puis :
+
+```bash
+cd src/GestionRestaurant
+dotnet user-secrets set "Email:Utilisateur" "votre.adresse@gmail.com"
+dotnet user-secrets set "Email:MotDePasse" "le mot de passe d'application"
+```
+
+Dans Visual Studio : clic droit sur le projet > Gérer les secrets utilisateur. **Ne mettez jamais ce mot de passe dans `appsettings.json`** : le dépôt est public.
 
 ### Structure
 

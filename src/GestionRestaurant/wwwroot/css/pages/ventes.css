@@ -1,0 +1,48 @@
+/* Pages des ventes et facture */
+
+/* ---------- Chiffres de la période ---------- */
+.chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; margin: 0 0 var(--e5); }
+.chiffres > div { padding: var(--e4) var(--e5); }
+.chiffres > div + div { border-left: 1px solid var(--trait); }
+.chiffres dt { color: var(--encre-2); font-size: var(--t-petit); font-weight: 600; }
+.chiffres dd { margin: 0; font-size: 1.75rem; font-weight: 650; line-height: 1.2; }
+@media (max-width: 767.98px) {
+  .chiffres { grid-template-columns: 1fr; }
+  .chiffres > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e4); padding: var(--e3) var(--e4); }
+  .chiffres > div + div { border-left: 0; border-top: 1px solid var(--trait); }
+  .chiffres dd { font-size: var(--t-grand); }
+}
+
+/* ---------- Plats vendus ---------- */
+.lignes-vente { width: 100%; border-collapse: collapse; }
+.lignes-vente th { padding: 0 0 var(--e2) var(--e3); color: var(--encre-2); font-size: var(--t-petit); font-weight: 600; border-bottom: 1px solid var(--trait-fort); }
+.lignes-vente td { padding: var(--e3) 0 var(--e3) var(--e3); border-bottom: 1px solid var(--trait); vertical-align: top; }
+.lignes-vente :is(th, td):first-child { padding-left: 0; overflow-wrap: anywhere; }
+.lignes-total { display: flex; justify-content: space-between; margin: var(--e3) 0 var(--e5); font-weight: 650; }
+.champ-remise { max-width: 240px; }
+@media (max-width: 575.98px) { .lignes-vente .prix-unitaire { display: none; } }
+
+/* ---------- Facture ---------- */
+.page-facture { max-width: 760px; margin-inline: auto; }
+.facture-outils { display: flex; align-items: center; justify-content: space-between; gap: var(--e4); margin-bottom: var(--e4); }
+.facture { padding: var(--e6); }
+.facture-tete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--e4); margin-bottom: var(--e5); padding-bottom: var(--e5); border-bottom: 1px solid var(--trait); }
+.facture-tete p { margin: 0; }
+.facture-tete .marque { font-size: 1.6rem; }
+.facture-totaux { display: grid; grid-template-columns: 1fr auto; gap: var(--e2) var(--e5); margin: 0; }
+.facture-totaux dt { font-weight: 400; }
+.facture-totaux dd { margin: 0; text-align: right; }
+.facture-totaux .a-payer { padding-top: var(--e3); border-top: 1px solid var(--trait-fort); font-size: var(--t-grand); font-weight: 650; }
+.facture-totaux dt.a-payer { margin-right: calc(var(--e5) * -1); }
+@media (max-width: 575.98px) { .facture { padding: var(--e4); } }
+
+/* Impression : on garde seulement la facture */
+@media print {
+  .barre-laterale, .barre-mobile, .facture-outils, .message { display: none !important; }
+  body { background: #fff; }
+  .espace-staff .zone-page { margin-left: 0; min-height: 0; }
+  .page { padding: 0; }
+  .page-facture { max-width: none; }
+  .facture { border: 0; padding: 0; }
+  .lignes-vente .prix-unitaire { display: table-cell; }
+}

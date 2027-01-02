@@ -1,0 +1,24 @@
+@model Commande
+@* Détail des plats vendus *@
+<table class="lignes-vente">
+    <thead>
+        <tr>
+            <th scope="col">Plat</th>
+            <th scope="col" class="text-end">Qté</th>
+            <th scope="col" class="text-end prix-unitaire">Prix unitaire</th>
+            <th scope="col" class="text-end">Sous-total</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var l in Model.Lignes)
+        {
+            <tr>
+                <td>@(l.Plat?.Nom ?? $"Plat #{l.PlatId}")</td>
+                <td class="text-end">@l.Quantite</td>
+                <td class="text-end prix-unitaire">@l.PrixUnitaire.ToString("0.00") DH</td>
+                <td class="text-end"><span class="prix">@l.SousTotal.ToString("0.00") DH</span></td>
+            </tr>
+        }
+    </tbody>
+</table>
+<p class="lignes-total"><span>Total</span><span class="prix">@Model.Total.ToString("0.00") DH</span></p>

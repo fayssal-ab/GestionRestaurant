@@ -40,7 +40,10 @@
                 <button type="submit" class="btn btn-resto">Se connecter</button>
             </div>
         </form>
-        <p class="autre-compte">Nouveau client&nbsp;? <a asp-action="Register">Créer un compte</a></p>
+        <p class="autre-compte">
+            Nouveau client&nbsp;? <a asp-action="Register">Créer un compte</a><br />
+            Lien d'activation non reçu&nbsp;? <a asp-action="RenvoyerActivation">Le renvoyer</a>
+        </p>
     </div>
     <partial name="_PanneauCompte" />
 </div>

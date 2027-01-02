@@ -59,6 +59,10 @@
 .acces a { display: flex; align-items: center; gap: var(--e4); min-height: 88px; padding: var(--e4) var(--e5); color: var(--encre); text-decoration: none; }
 .acces a + a { border-top: 1px solid var(--trait); }
 .acces a:hover { background: var(--surface-2); }
+@media (min-width: 992px) {
+  .acces-large { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); }
+  .acces-large a + a { border-top: 0; border-left: 1px solid var(--trait); }
+}
 .acces span { flex: 1; }
 .acces strong, .acces small { display: block; }
 .acces strong { font-size: var(--t-moyen); font-weight: 650; }

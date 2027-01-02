@@ -37,5 +37,8 @@ namespace GestionRestaurant.Models
         public TableRestaurant? TableRestaurant { get; set; }
 
         public List<LigneCommande> Lignes { get; set; } = new();
+
+        // Remplie quand la commande est payée (Partie 5)
+        public Vente? Vente { get; set; }
     }
 }

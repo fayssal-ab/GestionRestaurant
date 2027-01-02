@@ -1,0 +1,34 @@
+@using GestionRestaurant.Services
+@model Commande
+@{
+    ViewData["Title"] = "Enregistrer la vente";
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/ventes.css" asp-append-version="true" /> }
+
+<div class="bloc-etroit">
+    <a asp-action="AEncaisser" class="retour"><i class="bi bi-arrow-left" aria-hidden="true"></i>Commandes à encaisser</a>
+    <div class="page-tete">
+        <div>
+            <h1>Encaisser la commande #@Model.IdCommande</h1>
+            <p>@(Model.Client?.NomComplet ?? "Client inconnu"), @CommandeService.LibelleMode(Model.ModeCommande).ToLower()@(Model.TableRestaurant != null ? $", table {Model.TableRestaurant.NumeroTable}" : "")</p>
+        </div>
+    </div>
+
+    <div class="bloc">
+        <partial name="_Lignes" model="Model" />
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="All" role="alert"></div>
+            <input type="hidden" name="commandeId" value="@Model.IdCommande" />
+            <div class="champ-remise">
+                <label for="remise" class="form-label">Remise (%)</label>
+                <input type="number" id="remise" name="remise" value="0" min="0" max="100" step="0.01" required inputmode="decimal" class="form-control" aria-describedby="aide-remise" />
+                <div class="form-text" id="aide-remise">Laissez 0 s'il n'y a pas de remise.</div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-resto">Enregistrer et créer la facture</button>
+                <a asp-action="AEncaisser" class="btn btn-discret">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>

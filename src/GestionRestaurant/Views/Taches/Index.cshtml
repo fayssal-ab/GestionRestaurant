@@ -1,0 +1,92 @@
+@model List<Tache>
+@{
+    ViewData["Title"] = "Tâches";
+    StatutTache? statut = ViewBag.Statut;
+    var employes = (SelectList)ViewBag.Employes;
+    bool filtre = statut.HasValue || employes.SelectedValue != null;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/commandes.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/comptes.css" asp-append-version="true" />
+}
+
+<div class="page-tete">
+    <div>
+        <h1>Tâches</h1>
+        <p>Le travail confié aux employés et son avancement.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Create" class="btn btn-resto"><i class="bi bi-plus-lg" aria-hidden="true"></i>Ajouter une tâche</a>
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="filtres" role="search" aria-label="Filtrer les tâches">
+    <div>
+        <label for="filtre-employe">Employé</label>
+        <select name="employeId" id="filtre-employe" asp-items="employes" class="form-select">
+            <option value="">Tous</option>
+        </select>
+    </div>
+    <div>
+        <label for="filtre-statut">Statut</label>
+        <select name="statut" id="filtre-statut" class="form-select">
+            <option value="">Tous</option>
+            @foreach (var s in Enum.GetValues<StatutTache>())
+            {
+                <option value="@s" selected="@(s == statut)">@Affichage.Libelle(s)</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-contour">Filtrer</button>
+    @if (filtre)
+    {
+        <a href="@Url.Action("Index")" class="btn btn-discret">Effacer</a>
+    }
+</form>
+
+@if (Model.Count == 0)
+{
+    <partial name="_EtatVide" model='new EtatVide("bi-list-check", "Aucune tâche", filtre ? "Aucune tâche ne correspond à ces filtres." : "Ajoutez une tâche pour la confier à un employé.")' />
+}
+else
+{
+    <div class="bloc-table">
+        <table class="table-liste">
+            <thead>
+                <tr>
+                    <th scope="col">Tâche</th>
+                    <th scope="col">Employé</th>
+                    <th scope="col">Début</th>
+                    <th scope="col">Fin</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td class="cellule-titre">@t.Description</td>
+                        <td data-label="Employé">@t.Employe?.NomComplet</td>
+                        <td data-label="Début" class="nombre date">@t.DateDebut.ToString("dd/MM/yyyy")</td>
+                        <td data-label="Fin" class="nombre date">@t.DateFin.ToString("dd/MM/yyyy")</td>
+                        <td data-label="Statut"><partial name="_Statut" model="t.Statut" /></td>
+                        <td class="cellule-actions">
+                            <div class="actions">
+                                <a asp-action="Edit" asp-route-id="@t.IdTache" class="btn btn-discret btn-sm action-ligne" title="Modifier" aria-label="Modifier la tâche @t.Description">
+                                    <i class="bi bi-pencil" aria-hidden="true"></i><span>Modifier</span>
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@t.IdTache" method="post"
+                                      data-confirmer="« @t.Description » sera supprimée définitivement." data-confirmer-titre="Supprimer cette tâche ?" data-confirmer-action="Supprimer">
+                                    <button type="submit" class="btn btn-discret btn-sm action-ligne supprimer" title="Supprimer" aria-label="Supprimer la tâche @t.Description">
+                                        <i class="bi bi-trash" aria-hidden="true"></i><span>Supprimer</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

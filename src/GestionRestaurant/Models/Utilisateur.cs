@@ -31,6 +31,14 @@ namespace GestionRestaurant.Models
         // On ne garde jamais le mot de passe en clair : seulement son hash.
         public string MotDePasse { get; set; } = "";
 
+        // Le compte ne peut pas se connecter avant d'être activé par email
+        [Display(Name = "Compte activé")]
+        public bool EmailConfirme { get; set; }
+
+        [StringLength(64)]
+        public string? JetonActivation { get; set; }
+        public DateTime? JetonExpiration { get; set; }
+
         public string NomComplet => Prenom + " " + Nom;
     }
 }

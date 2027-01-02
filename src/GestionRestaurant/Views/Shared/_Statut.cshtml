@@ -1,4 +1,4 @@
-@* Badge de statut : model = StatutCommande ou StatutReservation *@
+@* Badge de statut : model = StatutCommande, StatutReservation ou StatutTache *@
 @using GestionRestaurant.Services
 @model object
 @{
@@ -6,12 +6,14 @@
     {
         StatutCommande c => Affichage.Style(c),
         StatutReservation r => Affichage.Style(r),
+        StatutTache t => Affichage.Style(t),
         _ => ("statut-neutre", "bi-dash")
     };
     var libelle = Model switch
     {
         StatutCommande c => CommandeService.LibelleStatut(c),
         StatutReservation r => Affichage.Libelle(r),
+        StatutTache t => Affichage.Libelle(t),
         _ => Model?.ToString()
     };
 }
