@@ -166,6 +166,8 @@ Pour voir le suivi de commande, ouvrir deux navigateurs : le client passe une co
 
 Après l'inscription (ou l'ajout d'un employé par le gérant), le compte reçoit un lien par email. La connexion est refusée tant que le lien n'est pas ouvert. Le lien est valable 24 heures.
 
+Le lien « Mot de passe oublié ? » de la page de connexion envoie aussi un lien par email, valable 2 heures et utilisable une seule fois. Il marche pour les comptes déjà activés.
+
 Sans configuration, en développement, l'email n'est pas envoyé : il s'affiche dans la **console** de l'application, avec le lien à ouvrir.
 
 Pour envoyer de vrais emails avec Gmail, créez un [mot de passe d'application](https://myaccount.google.com/apppasswords) (la validation en deux étapes doit être activée), puis :
